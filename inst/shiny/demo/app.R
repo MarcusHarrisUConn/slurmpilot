@@ -30,13 +30,31 @@ mc_power_worker <- function(cfg) {
   )
 }
 
+dark_toggle <- if (exists("input_dark_mode", envir = asNamespace("bslib"), inherits = FALSE)) {
+  nav_item(
+    div(
+      class = "d-inline-flex align-items-center gap-2 px-2 py-1 rounded border border-light-subtle text-white",
+      style = "font-size: 0.85rem; line-height: 1;",
+      span("Light / Dark"),
+      bslib::input_dark_mode(id = "color_mode", mode = "light")
+    )
+  )
+} else {
+  NULL
+}
+
 ui <- page_navbar(
   title = "slurmpilot | Async HPC Offload Demo",
   theme = bs_theme(version = 5, bootswatch = "flatly", primary = "#264653", secondary = "#6e7f8d"),
   fillable = FALSE,
-  header = tags$head(tags$style(HTML(
-    "pre.shiny-text-output { white-space: pre-wrap; word-break: break-word; overflow-x: auto; font-size: 0.82rem; }"
-  ))),
+  header = tags$head(tags$style(HTML(paste(
+    "pre.shiny-text-output { background-color: var(--bs-tertiary-bg); color: var(--bs-body-color); border: 1px solid var(--bs-border-color); border-radius: 0.375rem; padding: 0.75rem; white-space: pre-wrap; word-break: break-word; overflow-x: auto; font-size: 0.82rem; }",
+    "[data-bs-theme='dark'] .btn-outline-secondary { color: #dce3e8; border-color: #8b9aa4; }",
+    "[data-bs-theme='dark'] .btn-outline-primary { color: #7cd4e8; border-color: #48cae4; }",
+    "[data-bs-theme='dark'] .btn-outline-primary:hover { background-color: #48cae4; color: #0b1e26; }",
+    "[data-bs-theme='dark'] .text-primary { color: #7cd4e8 !important; }",
+    sep = "\n"
+  )))),
   sidebar = sidebar(
     title = "Simulation Design",
     sliderInput("effect_size", "True Effect Size (Cohen's d)", min = 0.0, max = 1.0, value = 0.35, step = 0.05),
@@ -93,7 +111,9 @@ ui <- page_navbar(
         card_body(fillable = FALSE, verbatimTextOutput("apptainer_preview"))
       )
     )
-  )
+  ),
+  nav_spacer(),
+  dark_toggle
 )
 
 server <- function(input, output, session) {
@@ -143,9 +163,9 @@ server <- function(input, output, session) {
     layout_column_wrap(
       width = 1 / 4,
       fill = FALSE,
-      value_box("Total Replications", format(total_reps, big.mark = ","), theme = "light", fill = FALSE),
+      value_box("Total Replications", format(total_reps, big.mark = ","), theme = NULL, class = "bg-body-tertiary text-body border", fill = FALSE),
       value_box("Empirical Power", sprintf("%.1f%%", 100 * mean(df$power)), theme = "primary", fill = FALSE),
-      value_box("Mean Effect Est.", sprintf("%.3f", mean(df$mean_est)), theme = "light", fill = FALSE),
+      value_box("Mean Effect Est.", sprintf("%.3f", mean(df$mean_est)), theme = NULL, class = "bg-body-tertiary text-body border", fill = FALSE),
       value_box("95% CI Coverage", sprintf("%.1f%%", 100 * mean(df$coverage)), theme = "success", fill = FALSE)
     )
   })
@@ -153,18 +173,26 @@ server <- function(input, output, session) {
   output$results_plot <- renderPlot({
     df <- monitor_mod$results()
     validate(need(!is.null(df) && is.data.frame(df) && nrow(df) > 0L, "Waiting for completed cluster results..."))
+    is_dark <- identical(input$color_mode, "dark")
+    bg_col <- if (is_dark) "#212529" else "#ffffff"
+    fg_col <- if (is_dark) "#e9ecef" else "#24333a"
+    bar_col <- if (is_dark) "#48cae4" else "#264653"
+    bar_border <- if (is_dark) "#212529" else "#ffffff"
+    line_col <- if (is_dark) "#f4a261" else "#e76f51"
+    op <- graphics::par(bg = bg_col, fg = fg_col, col.axis = fg_col, col.lab = fg_col, col.main = fg_col)
+    on.exit(graphics::par(op), add = TRUE)
     h <- hist(df$mean_est, plot = FALSE)
     hist(
       df$mean_est,
-      col = "#264653",
-      border = "white",
+      col = bar_col,
+      border = bar_border,
       ylim = c(0, max(1, max(h$counts)) * 1.28),
       main = "Distribution of Task-Level Effect Estimates Across Cluster Chunks",
       xlab = "Estimated Mean Difference (d)",
       ylab = "Tasks"
     )
-    abline(v = input$effect_size, col = "#e76f51", lwd = 2.4, lty = 2)
-    legend("topright", legend = sprintf("True d = %.2f", input$effect_size), col = "#e76f51", lty = 2, lwd = 2.4, bty = "n")
+    abline(v = input$effect_size, col = line_col, lwd = 2.4, lty = 2)
+    legend("topright", legend = sprintf("True d = %.2f", input$effect_size), col = line_col, text.col = fg_col, lty = 2, lwd = 2.4, bty = "n")
   })
 
   output$sbatch_preview <- renderText({

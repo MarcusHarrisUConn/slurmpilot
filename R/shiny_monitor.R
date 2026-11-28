@@ -59,7 +59,8 @@ mod_hpc_monitor_ui <- function(id, title = "Cluster Job Telemetry") {
             style = "font-size: 1.35rem; white-space: nowrap;",
             shiny::textOutput(ns("kpi_state"), inline = TRUE)
           ),
-          theme = "light",
+          theme = NULL,
+          class = "bg-body-tertiary text-body border",
           fill = FALSE
         ),
         bslib::value_box(
@@ -68,7 +69,8 @@ mod_hpc_monitor_ui <- function(id, title = "Cluster Job Telemetry") {
             style = "font-size: 1.35rem; white-space: nowrap;",
             shiny::textOutput(ns("kpi_progress"), inline = TRUE)
           ),
-          theme = "light",
+          theme = NULL,
+          class = "bg-body-tertiary text-body border",
           fill = FALSE
         ),
         bslib::value_box(
@@ -77,7 +79,8 @@ mod_hpc_monitor_ui <- function(id, title = "Cluster Job Telemetry") {
             style = "font-size: 1.35rem; white-space: nowrap;",
             shiny::textOutput(ns("kpi_rss"), inline = TRUE)
           ),
-          theme = "light",
+          theme = NULL,
+          class = "bg-body-tertiary text-body border",
           fill = FALSE
         ),
         bslib::value_box(
@@ -86,7 +89,8 @@ mod_hpc_monitor_ui <- function(id, title = "Cluster Job Telemetry") {
             style = "font-size: 1.35rem; white-space: nowrap;",
             shiny::textOutput(ns("kpi_wall"), inline = TRUE)
           ),
-          theme = "light",
+          theme = NULL,
+          class = "bg-body-tertiary text-body border",
           fill = FALSE
         )
       ),
@@ -305,7 +309,7 @@ mod_hpc_monitor_server <- function(
     output$status_badge <- shiny::renderUI({
       st <- status_rv()
       if (is.null(st)) {
-        return(htmltools::span(class = "badge text-bg-light text-dark", "Idle"))
+        return(htmltools::span(class = "badge bg-body-secondary text-body border", "Idle"))
       }
       htmltools::span(class = paste("badge", sp_state_badge_class(st$state)), st$state)
     })

@@ -591,10 +591,10 @@ mod_hpc_submit_server <- function(
       htmltools::tagList(
         err_box,
         htmltools::div(
-          class = "alert alert-light border mt-2 mb-0 py-2 px-3 small",
+          class = "rounded border bg-body-tertiary text-body mt-2 mb-0 py-2 px-3 small",
           htmltools::div(htmltools::strong("Resource Plan: "), sp_escape_ui_text(paste(res$slurm_flags, collapse = " "), 400L)),
           htmltools::div(
-            class = "text-muted mt-1",
+            class = "text-body-secondary mt-1",
             sp_escape_ui_text(
               sprintf("%d tasks -> %d chunks (%d tasks/chunk). %s", res$n_tasks, res$n_chunks, res$chunk_size, pilot_detail),
               500L
