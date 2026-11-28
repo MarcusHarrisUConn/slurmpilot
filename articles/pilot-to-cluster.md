@@ -51,8 +51,8 @@ print(pilot)
 #> ── slurmpilot Micro-Pilot Profile
 #> • Trials: 3/3 succeeded (isolated=TRUE, cpus=1)
 #> • Task exec time: median 0.002s, p90 0.002s, max 0.002s
-#> • Worker startup: median 0.251s
-#> • Memory (RSS): baseline 76.6 MB, peak max 76.8 MB, net max 0.2 MB
+#> • Worker startup: median 0.172s
+#> • Memory (RSS): baseline 76.7 MB, peak max 77.0 MB, net max 0.3 MB
 summary(pilot)
 #> # A tibble: 13 × 2
 #>    metric                     value
@@ -60,16 +60,16 @@ summary(pilot)
 #>  1 n_trials                3       
 #>  2 n_ok                    3       
 #>  3 n_failed                0       
-#>  4 startup_median_sec      0.251   
+#>  4 startup_median_sec      0.172   
 #>  5 exec_mean_sec           0.00167 
 #>  6 exec_sd_sec             0.000577
 #>  7 exec_q50_sec            0.00200 
 #>  8 exec_q90_sec            0.00200 
 #>  9 exec_q95_sec            0.00200 
 #> 10 exec_max_sec            0.00200 
-#> 11 baseline_rss_median_mb 76.6     
-#> 12 peak_rss_max_mb        76.8     
-#> 13 net_rss_max_mb          0.25
+#> 11 baseline_rss_median_mb 76.7     
+#> 12 peak_rss_max_mb        77.0     
+#> 13 net_rss_max_mb          0.254
 plot(pilot, engine = "base")
 ```
 

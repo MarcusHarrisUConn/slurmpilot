@@ -159,19 +159,19 @@ provenance.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── slurmpilot Job Status: slurmpilot_job [PARTIAL_FAILURE] </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Progress: 1/2 chunks (50%) | running=0, pending=0, failed=0, oom=1,</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   timeout=0, cancelled=0</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Peak RSS max: 108.0 MB | Cumulative walltime: 0.84s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Peak RSS max: 108.2 MB | Cumulative walltime: 0.54s</span>
 <span class="r-in"><span><span class="va">job</span> <span class="op">&lt;-</span> <span class="fu">slurm_retry</span><span class="op">(</span><span class="va">job</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="slurm_wait.html">slurm_wait</a></span><span class="op">(</span><span class="va">job</span>, poll_interval <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── slurmpilot Job Status: slurmpilot_job [COMPLETED] </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Progress: 2/2 chunks (100%) | running=0, pending=0, failed=0, oom=0,</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   timeout=0, cancelled=0</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Peak RSS max: 108.0 MB | Cumulative walltime: 0.85s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Peak RSS max: 112.3 MB | Cumulative walltime: 0.55s</span>
 <span class="r-in"><span><span class="fu"><a href="slurm_retry_history.html">slurm_retry_history</a></span><span class="op">(</span><span class="va">job</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 9</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   retry_round timestamp             chunk_id trigger_state old_mem_mb new_mem_mb</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>           1 2026-11-28T21:18:58.…        2 OUT_OF_MEMORY        512        768</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>           1 2026-11-28T23:10:15.…        2 OUT_OF_MEMORY        512        768</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 3 more variables: old_time_sec &lt;int&gt;, new_time_sec &lt;int&gt;, adaptive &lt;lgl&gt;</span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">be</span><span class="op">$</span><span class="va">root_dir</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 </code></pre></div>
