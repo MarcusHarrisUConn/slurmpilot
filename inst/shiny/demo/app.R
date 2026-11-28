@@ -32,7 +32,11 @@ mc_power_worker <- function(cfg) {
 
 ui <- page_navbar(
   title = "slurmpilot | Async HPC Offload Demo",
-  theme = bs_theme(version = 5, bootswatch = "flatly"),
+  theme = bs_theme(version = 5, bootswatch = "flatly", primary = "#264653", secondary = "#6e7f8d"),
+  fillable = FALSE,
+  header = tags$head(tags$style(HTML(
+    "pre.shiny-text-output { white-space: pre-wrap; word-break: break-word; overflow-x: auto; font-size: 0.82rem; }"
+  ))),
   sidebar = sidebar(
     title = "Simulation Design",
     sliderInput("effect_size", "True Effect Size (Cohen's d)", min = 0.0, max = 1.0, value = 0.35, step = 0.05),
@@ -64,10 +68,12 @@ ui <- page_navbar(
   nav_panel(
     title = "Collected Results",
     card(
+      fill = FALSE,
       card_header("Aggregated Monte Carlo Power & Coverage"),
       card_body(
+        fillable = FALSE,
         uiOutput("results_summary"),
-        plotOutput("results_plot", height = "340px")
+        plotOutput("results_plot", height = "360px")
       )
     )
   ),
@@ -75,13 +81,16 @@ ui <- page_navbar(
     title = "HPC Export (Apptainer & SLURM)",
     layout_column_wrap(
       width = 1 / 2,
+      fill = FALSE,
       card(
+        fill = FALSE,
         card_header("Generated SLURM sbatch Array Script"),
-        card_body(verbatimTextOutput("sbatch_preview"))
+        card_body(fillable = FALSE, verbatimTextOutput("sbatch_preview"))
       ),
       card(
+        fill = FALSE,
         card_header("Generated Apptainer .def Recipe"),
-        card_body(verbatimTextOutput("apptainer_preview"))
+        card_body(fillable = FALSE, verbatimTextOutput("apptainer_preview"))
       )
     )
   )
@@ -133,26 +142,29 @@ server <- function(input, output, session) {
     total_reps <- sum(df$inner_reps)
     layout_column_wrap(
       width = 1 / 4,
-      value_box("Total Replications", format(total_reps, big.mark = ","), theme = "light"),
-      value_box("Empirical Power", sprintf("%.1f%%", 100 * mean(df$power)), theme = "primary"),
-      value_box("Mean Effect Est.", sprintf("%.3f", mean(df$mean_est)), theme = "light"),
-      value_box("95% CI Coverage", sprintf("%.1f%%", 100 * mean(df$coverage)), theme = "success")
+      fill = FALSE,
+      value_box("Total Replications", format(total_reps, big.mark = ","), theme = "light", fill = FALSE),
+      value_box("Empirical Power", sprintf("%.1f%%", 100 * mean(df$power)), theme = "primary", fill = FALSE),
+      value_box("Mean Effect Est.", sprintf("%.3f", mean(df$mean_est)), theme = "light", fill = FALSE),
+      value_box("95% CI Coverage", sprintf("%.1f%%", 100 * mean(df$coverage)), theme = "success", fill = FALSE)
     )
   })
 
   output$results_plot <- renderPlot({
     df <- monitor_mod$results()
     validate(need(!is.null(df) && is.data.frame(df) && nrow(df) > 0L, "Waiting for completed cluster results..."))
+    h <- hist(df$mean_est, plot = FALSE)
     hist(
       df$mean_est,
-      col = "#2c3e50",
+      col = "#264653",
       border = "white",
+      ylim = c(0, max(1, max(h$counts)) * 1.28),
       main = "Distribution of Task-Level Effect Estimates Across Cluster Chunks",
       xlab = "Estimated Mean Difference (d)",
       ylab = "Tasks"
     )
-    abline(v = input$effect_size, col = "#e74c3c", lwd = 2, lty = 2)
-    legend("topright", legend = sprintf("True d = %.2f", input$effect_size), col = "#e74c3c", lty = 2, lwd = 2, bty = "n")
+    abline(v = input$effect_size, col = "#e76f51", lwd = 2.4, lty = 2)
+    legend("topright", legend = sprintf("True d = %.2f", input$effect_size), col = "#e76f51", lty = 2, lwd = 2.4, bty = "n")
   })
 
   output$sbatch_preview <- renderText({

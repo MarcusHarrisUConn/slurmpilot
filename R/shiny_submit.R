@@ -51,12 +51,16 @@ mod_hpc_submit_ui <- function(
   controls <- list(
     bslib::layout_column_wrap(
       width = 1 / 3,
+      fill = FALSE,
+      heights_equal = "row",
       shiny::textInput(ns("job_name"), "Job Name", value = default_job_name),
       shiny::numericInput(ns("n_tasks"), "Total Tasks", value = default_n_tasks, min = 1L, step = 1L),
       shiny::numericInput(ns("n_pilot"), "Pilot Sample Size", value = default_n_pilot, min = 1L, max = 20L, step = 1L)
     ),
     bslib::layout_column_wrap(
       width = 1 / 4,
+      fill = FALSE,
+      heights_equal = "row",
       shiny::numericInput(ns("max_chunk_size"), "Max Tasks / Chunk", value = default_chunk_size, min = 1L, step = 1L),
       shiny::numericInput(ns("cpus_per_task"), "CPUs / Task", value = default_cpus, min = 1L, max = 64L, step = 1L),
       shiny::numericInput(ns("mem_safety"), "Mem Safety (x)", value = 1.35, min = 1.0, max = 5.0, step = 0.05),
@@ -68,16 +72,21 @@ mod_hpc_submit_ui <- function(
     controls <- c(
       controls,
       list(
-        shiny::checkboxInput(
-          ns("inject_fault"),
-          "Simulate recoverable failure on chunk #2 (demo surgical retry)",
-          value = FALSE
+        htmltools::div(
+          class = "mt-1",
+          shiny::checkboxInput(
+            ns("inject_fault"),
+            "Simulate recoverable failure on chunk #2 (demo surgical retry)",
+            value = FALSE
+          )
         )
       )
     )
   }
 
   bslib::card(
+    fill = FALSE,
+    class = "mb-3",
     bslib::card_header(
       htmltools::div(
         class = "d-flex justify-content-between align-items-center",
@@ -86,6 +95,7 @@ mod_hpc_submit_ui <- function(
       )
     ),
     bslib::card_body(
+      fillable = FALSE,
       controls,
       htmltools::div(
         class = "d-flex flex-wrap gap-2 my-2",

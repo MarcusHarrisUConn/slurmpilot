@@ -39,6 +39,8 @@ mod_hpc_monitor_ui <- function(id, title = "Cluster Job Telemetry") {
   ns <- shiny::NS(id)
 
   bslib::card(
+    fill = FALSE,
+    class = "mb-3",
     bslib::card_header(
       htmltools::div(
         class = "d-flex justify-content-between align-items-center",
@@ -47,27 +49,45 @@ mod_hpc_monitor_ui <- function(id, title = "Cluster Job Telemetry") {
       )
     ),
     bslib::card_body(
+      fillable = FALSE,
       bslib::layout_column_wrap(
         width = 1 / 4,
+        fill = FALSE,
         bslib::value_box(
           title = "Job State",
-          value = shiny::textOutput(ns("kpi_state"), inline = TRUE),
-          theme = "light"
+          value = htmltools::span(
+            style = "font-size: 1.35rem; white-space: nowrap;",
+            shiny::textOutput(ns("kpi_state"), inline = TRUE)
+          ),
+          theme = "light",
+          fill = FALSE
         ),
         bslib::value_box(
           title = "Chunks Done",
-          value = shiny::textOutput(ns("kpi_progress"), inline = TRUE),
-          theme = "light"
+          value = htmltools::span(
+            style = "font-size: 1.35rem; white-space: nowrap;",
+            shiny::textOutput(ns("kpi_progress"), inline = TRUE)
+          ),
+          theme = "light",
+          fill = FALSE
         ),
         bslib::value_box(
           title = "Peak RSS",
-          value = shiny::textOutput(ns("kpi_rss"), inline = TRUE),
-          theme = "light"
+          value = htmltools::span(
+            style = "font-size: 1.35rem; white-space: nowrap;",
+            shiny::textOutput(ns("kpi_rss"), inline = TRUE)
+          ),
+          theme = "light",
+          fill = FALSE
         ),
         bslib::value_box(
           title = "Cumulative Time",
-          value = shiny::textOutput(ns("kpi_wall"), inline = TRUE),
-          theme = "light"
+          value = htmltools::span(
+            style = "font-size: 1.35rem; white-space: nowrap;",
+            shiny::textOutput(ns("kpi_wall"), inline = TRUE)
+          ),
+          theme = "light",
+          fill = FALSE
         )
       ),
       shiny::uiOutput(ns("progress_bar")),
@@ -318,8 +338,8 @@ mod_hpc_monitor_server <- function(
       pct <- function(n) sprintf("%.1f%%", 100 * n / st$n_chunks)
       n_err <- st$n_failed + st$n_oom + st$n_timeout + st$n_cancelled
       htmltools::div(
-        class = "progress mt-2",
-        style = "height: 20px;",
+        class = "progress mt-3",
+        style = "height: 22px; min-height: 22px; flex-shrink: 0;",
         htmltools::div(
           class = "progress-bar bg-success",
           role = "progressbar",
