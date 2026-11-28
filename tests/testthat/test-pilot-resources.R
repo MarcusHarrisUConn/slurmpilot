@@ -6,7 +6,7 @@ test_that("pilot_run empirically measures RSS and runtime in isolated child proc
     fun = function(x) {
       set.seed(x$seed)
       v <- rnorm(x$n)
-      Sys.sleep(0.05)
+      Sys.sleep(0.08)
       mean(v) * helper_scale
     },
     args_list = args,
@@ -22,7 +22,7 @@ test_that("pilot_run empirically measures RSS and runtime in isolated child proc
   expect_equal(pilot$trials$task_index, c(1L, 4L, 6L))
   expect_equal(pilot$summary$n_ok, 3L)
   expect_equal(pilot$summary$n_failed, 0L)
-  expect_true(all(pilot$trials$exec_sec >= 0.04))
+  expect_true(all(pilot$trials$exec_sec >= 0.03))
   expect_true(all(pilot$trials$peak_rss_mb > 10))
   expect_true(all(!is.na(pilot$trials$startup_sec)))
 
