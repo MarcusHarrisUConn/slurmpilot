@@ -1,6 +1,12 @@
-# slurmpilot
+# slurmpilot <a href="https://marcusharrisphd.com/slurmpilot/"><img src="man/figures/logo.png" align="right" height="139" alt="slurmpilot hex logo" /></a>
 
-> **Auto-profiling 'SLURM' HPC job orchestration, 'Apptainer' packaging, and non-blocking 'Shiny' compute offloading for compute-heavy R workflows.**
+<!-- badges: start -->
+[![R-CMD-check](https://github.com/MarcusHarrisUConn/slurmpilot/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/MarcusHarrisUConn/slurmpilot/actions/workflows/R-CMD-check.yaml)
+[![pkgdown](https://github.com/MarcusHarrisUConn/slurmpilot/actions/workflows/pkgdown.yaml/badge.svg)](https://github.com/MarcusHarrisUConn/slurmpilot/actions/workflows/pkgdown.yaml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-264653.svg)](https://marcusharrisphd.com/slurmpilot/LICENSE-text.html)
+<!-- badges: end -->
+
+> **Auto-profiling 'SLURM' cluster orchestration, 'Apptainer' packaging, and non-blocking 'Shiny' compute offloading for compute-heavy R workflows.**
 
 `slurmpilot` eliminates manual SLURM scripting, blind `--mem`/`--time` guessing, fragile container builds, correlated parallel RNG streams, and frozen Shiny servers for computational statistics workflows (Monte Carlo power studies, Bayesian MCMC, mixed-effects/DSEM models, and large-scale bootstraps).
 
@@ -74,6 +80,19 @@ run <- slurm_autopilot(
 - `vignette("troubleshooting-and-retries", package = "slurmpilot")`
 - `vignette("pipelines-and-efficiency", package = "slurmpilot")`
 - Architecture & security audit: see `ARCHITECTURE.md` and `SECURITY.md`
+
+## Quantitative Research Suite
+
+`slurmpilot` is part of an interoperable six-package suite for reproducible quantitative research:
+
+| Package | Focus |
+|---|---|
+| [specshiny](https://marcusharrisphd.com/specshiny/) | Natural-language simulation study specification, interactive preview, and R/Quarto code compilation |
+| [airgapllm](https://marcusharrisphd.com/airgapllm/) | Verifiably offline local LLM workflows, PII redaction, k-anonymity auditing, and IRB compliance packets |
+| [llmmetric](https://marcusharrisphd.com/llmmetric/) | Psychometric validation, prediction-powered inference (PPI), and reliability auditing for LLM measurement |
+| [statci](https://marcusharrisphd.com/statci/) | Statistical verification, simulation calibration, multiverse auditing, and static code linting for CI |
+| **[slurmpilot](https://marcusharrisphd.com/slurmpilot/)** | Auto-profiling SLURM cluster orchestration, Apptainer packaging, and non-blocking Shiny offloading |
+| [rcapsule](https://marcusharrisphd.com/rcapsule/) | Reproducible research capsule manifests, Docker/Apptainer compilation, SBOMs, and sandbox verification |
 
 ## License
 

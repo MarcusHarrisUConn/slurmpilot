@@ -208,9 +208,18 @@ test_that("mod_hpc_monitor_server cancels active jobs cleanly via testServer", {
   )
 })
 
-test_that("Bundled demo Shiny app file exists and parses cleanly", {
+test_that("Bundled demo Shiny app file exists, parses, and constructs non-blockingly", {
   app_path <- system.file("shiny", "demo", "app.R", package = "slurmpilot")
   expect_true(nzchar(app_path))
   expect_true(file.exists(app_path))
   expect_no_error(parse(file = app_path))
+
+  skip_if_not_installed("shiny")
+  skip_if_not_installed("bslib")
+  skip_if_not_installed("htmltools")
+
+  app_obj <- run_demo_app(launch = FALSE)
+  expect_s3_class(app_obj, "shiny.appobj")
+  expect_error(run_demo_app(launch = "yes"))
+  expect_error(run_demo_app(launch = NA))
 })

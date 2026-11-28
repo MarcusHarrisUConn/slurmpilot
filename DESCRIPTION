@@ -1,6 +1,6 @@
 Package: slurmpilot
-Title: Auto-Profiling 'SLURM' HPC Orchestration and 'Shiny' Offloading
-Version: 0.5.0
+Title: Auto-Profiling 'SLURM' Cluster Orchestration and 'Shiny' Offload
+Version: 0.6.0
 Authors@R:
     person(
         given = "Marcus",

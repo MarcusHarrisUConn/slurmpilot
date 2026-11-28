@@ -22,16 +22,24 @@ jobs:
         with:
           use-public-rspm: true
 
+      - uses: r-lib/actions/setup-tinytex@v2
+
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::pkgdown, local::.
+          extra-packages: any::pkgdown, any::rmarkdown, any::tinytex, local::.
           needs: website
 
-      - name: Build pkgdown site
-        run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)
+      - name: Build pkgdown site and PDFs
+        run: |
+          pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)
+          status <- system2("R", c("CMD", "Rd2pdf", "--force", "--no-preview", "-o", "docs/slurmpilot-manual.pdf", "."))
+          if (!identical(status, 0L) || !file.exists("docs/slurmpilot-manual.pdf")) stop("Failed to build docs/slurmpilot-manual.pdf")
+          rmarkdown::render("inst/guides/slurmpilot-guide.Rmd", output_format = "pdf_document", output_file = "slurmpilot-guide.pdf", output_dir = "docs", intermediates_dir = tempdir())
+          if (!file.exists("docs/slurmpilot-guide.pdf")) stop("Failed to build docs/slurmpilot-guide.pdf")
         shell: Rscript {0}
 
       - name: Deploy to GitHub pages
+        if: github.event_name != 'pull_request'
         uses: JamesIves/github-pages-deploy-action@v4
         with:
           clean: false

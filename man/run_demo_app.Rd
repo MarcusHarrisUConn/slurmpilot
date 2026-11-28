@@ -4,27 +4,40 @@
 \alias{run_demo_app}
 \title{Launch the Bundled Non-Blocking \code{slurmpilot} Demo Shiny App}
 \usage{
-run_demo_app(launch.browser = interactive(), port = NULL, ...)
+run_demo_app(launch.browser = interactive(), port = NULL, launch = TRUE, ...)
 }
 \arguments{
-\item{launch.browser}{Logical; open the app in a web browser. Defaults to
-\code{interactive()}.}
+\item{launch.browser}{Logical; open the app in a web browser when
+\code{launch = TRUE}. Defaults to \code{interactive()}.}
 
-\item{port}{Optional TCP port passed to \code{\link[shiny:runApp]{shiny::runApp()}}.}
+\item{port}{Optional TCP port passed to \code{\link[shiny:runApp]{shiny::runApp()}} when
+\code{launch = TRUE}.}
 
-\item{...}{Additional arguments passed to \code{\link[shiny:runApp]{shiny::runApp()}}.}
+\item{launch}{Logical scalar; if \code{TRUE} (default), launches the application
+via \code{\link[shiny:runApp]{shiny::runApp()}}. If \code{FALSE}, constructs and returns the
+\code{shiny.appobj} via \code{\link[shiny:shinyAppDir]{shiny::shinyAppDir()}} without blocking so programmatic
+callers and automated tests can inspect or start the app cleanly.}
+
+\item{...}{Additional arguments passed to \code{\link[shiny:runApp]{shiny::runApp()}} when
+\code{launch = TRUE}.}
 }
 \value{
-Invisibly returns the result of \code{\link[shiny:runApp]{shiny::runApp()}}.
+A \code{shiny.appobj} object when \code{launch = FALSE}, or invisibly the
+result of \code{\link[shiny:runApp]{shiny::runApp()}} when \code{launch = TRUE}.
 }
 \description{
-Starts the interactive Monte Carlo simulation studio bundled in
+Starts or constructs the interactive Monte Carlo simulation studio bundled in
 \code{inst/shiny/demo/app.R}, demonstrating empirical micro-pilot auto-sizing,
 non-blocking background \link{MockSlurmBackend} cluster execution, surgical chunk
 retry, live UI responsiveness during heavy compute, and Apptainer/SLURM
 script export.
 }
 \examples{
+if (requireNamespace("shiny", quietly = TRUE) &&
+    requireNamespace("bslib", quietly = TRUE)) {
+  app <- run_demo_app(launch = FALSE)
+  inherits(app, "shiny.appobj")
+}
 \donttest{
 if (interactive()) {
   run_demo_app()

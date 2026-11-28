@@ -4,8 +4,10 @@
 \name{slurmpilot-package}
 \alias{slurmpilot}
 \alias{slurmpilot-package}
-\title{slurmpilot: Auto-Profiling 'SLURM' HPC Orchestration and 'Shiny' Offloading}
+\title{slurmpilot: Auto-Profiling 'SLURM' Cluster Orchestration and 'Shiny' Offload}
 \description{
+\if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
+
 Eliminates manual 'SLURM' scripting, blind memory and walltime guessing, and 'Shiny' server freezes for compute-heavy R workflows. Runs empirical micro-pilot replications in isolated child processes to measure true peak resident memory and runtime distributions, computes optimal 'SLURM' array chunking (including Longest Processing Time load balancing) and resource flags, audits closures and globals before staging, scans project environments to emit reproducible 'Apptainer' container recipes and batch scripts, orchestrates single-stage and multi-stage dependent job DAGs over remote 'SSH'/'SLURM' or local parallel mock-'SLURM' with atomic SHA-256 checkpoints, independent parallel random-number streams, adaptive surgical retries, and post-mortem efficiency auditing, and provides non-blocking 'bslib'/'Shiny' telemetry modules.
 }
 \seealso{

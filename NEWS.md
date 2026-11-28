@@ -1,3 +1,21 @@
+# slurmpilot 0.6.0
+
+## Ecosystem Polish, Non-Blocking Demo Construction & Live PDF CI
+- **Non-Blocking Demo App Construction (`run_demo_app(launch = FALSE)`):**
+  Added a validated `launch = TRUE` flag to `run_demo_app()` so programmatic
+  callers and automated test suites can construct and inspect the bundled
+  `shiny.appobj` via `shiny::shinyAppDir()` without starting a blocking web
+  server.
+- **Automated Live PDF Publishing (`.github/workflows/pkgdown.yaml`):**
+  Added `setup-tinytex@v2` and fail-fast generation of both
+  `docs/slurmpilot-manual.pdf` and `docs/slurmpilot-guide.pdf` during GitHub
+  Pages deployment alongside the `pkgdown` site.
+- **Package Branding & CRAN Polish (`DESCRIPTION`, `README.md`, `man/figures/logo.png`):**
+  Added the bespoke `slurmpilot` hex logo, live `R-CMD-check`, `pkgdown`, and
+  `MIT` license badges, cross-links to the six-package Quantitative Research
+  Suite, and expanded the CRAN `Title` in `DESCRIPTION` to remove unexpanded
+  acronyms.
+
 # slurmpilot 0.5.0
 
 ## Security Hardening & Independent Peer Red-Team Remediation
