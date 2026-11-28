@@ -33,8 +33,8 @@ mc_power_worker <- function(cfg) {
 dark_toggle <- if (exists("input_dark_mode", envir = asNamespace("bslib"), inherits = FALSE)) {
   nav_item(
     div(
-      class = "d-inline-flex align-items-center gap-2 px-2 py-1 rounded border border-light-subtle text-white",
-      style = "font-size: 0.85rem; line-height: 1;",
+      class = "d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill text-white",
+      style = "font-size: 0.84rem; font-weight: 600; line-height: 1; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.35);",
       span("Light / Dark"),
       bslib::input_dark_mode(id = "color_mode", mode = "light")
     )
@@ -44,15 +44,56 @@ dark_toggle <- if (exists("input_dark_mode", envir = asNamespace("bslib"), inher
 }
 
 ui <- page_navbar(
-  title = "slurmpilot | Async HPC Offload Demo",
-  theme = bs_theme(version = 5, bootswatch = "flatly", primary = "#264653", secondary = "#6e7f8d"),
+  title = span(
+    class = "fw-bold d-inline-flex align-items-center gap-2",
+    span(
+      class = "badge rounded-pill",
+      style = "background: rgba(255,255,255,0.22); color: #ffffff; font-size: 0.72rem; letter-spacing: 0.04em;",
+      "HPC"
+    ),
+    "slurmpilot | Async Cluster Studio"
+  ),
+  window_title = "slurmpilot | Async HPC Offload Demo",
+  theme = bs_theme(
+    version = 5,
+    bootswatch = "zephyr",
+    primary = "#0d9488",
+    secondary = "#6366f1",
+    success = "#10b981",
+    info = "#0ea5e9",
+    warning = "#f59e0b",
+    danger = "#f43f5e"
+  ),
   fillable = FALSE,
   header = tags$head(tags$style(HTML(paste(
-    "pre.shiny-text-output { background-color: var(--bs-tertiary-bg); color: var(--bs-body-color); border: 1px solid var(--bs-border-color); border-radius: 0.375rem; padding: 0.75rem; white-space: pre-wrap; word-break: break-word; overflow-x: auto; font-size: 0.82rem; }",
-    "[data-bs-theme='dark'] .btn-outline-secondary { color: #dce3e8; border-color: #8b9aa4; }",
-    "[data-bs-theme='dark'] .btn-outline-primary { color: #7cd4e8; border-color: #48cae4; }",
-    "[data-bs-theme='dark'] .btn-outline-primary:hover { background-color: #48cae4; color: #0b1e26; }",
-    "[data-bs-theme='dark'] .text-primary { color: #7cd4e8 !important; }",
+    "body { background: radial-gradient(circle at 8% 0%, rgba(13, 148, 136, 0.10), transparent 36%), radial-gradient(circle at 92% 8%, rgba(245, 158, 11, 0.11), transparent 36%), #f6f9fb; }",
+    "[data-bs-theme='dark'] body { background: radial-gradient(circle at 8% 0%, rgba(20, 184, 166, 0.16), transparent 38%), radial-gradient(circle at 92% 8%, rgba(245, 158, 11, 0.14), transparent 36%), #0c1322; }",
+    ".navbar { background: linear-gradient(120deg, #164e63 0%, #0d9488 55%, #f59e0b 100%) !important; box-shadow: 0 4px 18px rgba(13, 148, 136, 0.24); border-bottom: none !important; }",
+    ".navbar .navbar-brand, .navbar .nav-link { color: rgba(255, 255, 255, 0.92) !important; font-weight: 600; }",
+    ".navbar .nav-link.active { color: #ffffff !important; border-bottom: 3px solid #fef08a !important; }",
+    ".bslib-sidebar-layout > .sidebar { background: rgba(255, 255, 255, 0.88); border-right: 1px solid rgba(13, 148, 136, 0.18); }",
+    "[data-bs-theme='dark'] .bslib-sidebar-layout > .sidebar { background: rgba(16, 25, 42, 0.92); border-right: 1px solid rgba(20, 184, 166, 0.26); }",
+    ".card { border-radius: 12px !important; border: 1px solid rgba(13, 148, 136, 0.18) !important; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06); overflow: hidden; }",
+    "[data-bs-theme='dark'] .card { background-color: #141e33 !important; border: 1px solid rgba(20, 184, 166, 0.26) !important; box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35); }",
+    ".card > .card-header { background: linear-gradient(90deg, rgba(13, 148, 136, 0.11), rgba(245, 158, 11, 0.09)); border-bottom: 1px solid rgba(13, 148, 136, 0.16); font-weight: 600; }",
+    "[data-bs-theme='dark'] .card > .card-header { background: linear-gradient(90deg, rgba(20, 184, 166, 0.18), rgba(245, 158, 11, 0.15)); border-bottom: 1px solid rgba(20, 184, 166, 0.25); color: #f1f5f9; }",
+    ".bslib-value-box { border-radius: 11px !important; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06); }",
+    ".sp-kpi-state { border-left: 4px solid #10b981 !important; }",
+    ".sp-kpi-chunks { border-left: 4px solid #6366f1 !important; }",
+    ".sp-kpi-rss { border-left: 4px solid #f59e0b !important; }",
+    ".sp-kpi-wall { border-left: 4px solid #f43f5e !important; }",
+    ".btn-primary { background: linear-gradient(135deg, #0d9488 0%, #0ea5e9 100%) !important; border: none !important; color: #ffffff !important; font-weight: 600; box-shadow: 0 3px 10px rgba(13, 148, 136, 0.28); }",
+    ".btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }",
+    ".btn-warning { background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%) !important; border: none !important; color: #ffffff !important; font-weight: 600; }",
+    ".btn-success { background: linear-gradient(135deg, #10b981 0%, #14b8a6 100%) !important; border: none !important; color: #ffffff !important; font-weight: 600; }",
+    ".irs--shiny .irs-bar { background: linear-gradient(90deg, #0d9488, #f59e0b) !important; border-color: #0d9488 !important; }",
+    ".irs--shiny .irs-single, .irs--shiny .irs-from, .irs--shiny .irs-to { background: #0d9488 !important; color: #ffffff !important; font-weight: 600; }",
+    "pre.shiny-text-output { background-color: var(--bs-tertiary-bg); color: var(--bs-body-color); border: 1px solid var(--bs-border-color); border-radius: 0.5rem; padding: 0.85rem; white-space: pre-wrap; word-break: break-word; overflow-x: auto; font-size: 0.82rem; }",
+    "[data-bs-theme='dark'] pre.shiny-text-output { background-color: #0b1120 !important; color: #e2e8f0 !important; border-color: #27354f !important; }",
+    "[data-bs-theme='dark'] .btn-outline-secondary { color: #e2e8f0; border-color: #64748b; }",
+    "[data-bs-theme='dark'] .btn-outline-primary { color: #2dd4bf; border-color: #2dd4bf; }",
+    "[data-bs-theme='dark'] .btn-outline-primary:hover { background-color: #0d9488; color: #ffffff; }",
+    "[data-bs-theme='dark'] .text-primary { color: #2dd4bf !important; }",
     sep = "\n"
   )))),
   sidebar = sidebar(
@@ -163,9 +204,9 @@ server <- function(input, output, session) {
     layout_column_wrap(
       width = 1 / 4,
       fill = FALSE,
-      value_box("Total Replications", format(total_reps, big.mark = ","), theme = NULL, class = "bg-body-tertiary text-body border", fill = FALSE),
+      value_box("Total Replications", format(total_reps, big.mark = ","), theme = "secondary", fill = FALSE),
       value_box("Empirical Power", sprintf("%.1f%%", 100 * mean(df$power)), theme = "primary", fill = FALSE),
-      value_box("Mean Effect Est.", sprintf("%.3f", mean(df$mean_est)), theme = NULL, class = "bg-body-tertiary text-body border", fill = FALSE),
+      value_box("Mean Effect Est.", sprintf("%.3f", mean(df$mean_est)), theme = "warning", fill = FALSE),
       value_box("95% CI Coverage", sprintf("%.1f%%", 100 * mean(df$coverage)), theme = "success", fill = FALSE)
     )
   })
@@ -174,11 +215,12 @@ server <- function(input, output, session) {
     df <- monitor_mod$results()
     validate(need(!is.null(df) && is.data.frame(df) && nrow(df) > 0L, "Waiting for completed cluster results..."))
     is_dark <- identical(input$color_mode, "dark")
-    bg_col <- if (is_dark) "#212529" else "#ffffff"
-    fg_col <- if (is_dark) "#e9ecef" else "#24333a"
-    bar_col <- if (is_dark) "#48cae4" else "#264653"
-    bar_border <- if (is_dark) "#212529" else "#ffffff"
-    line_col <- if (is_dark) "#f4a261" else "#e76f51"
+    bg_col <- if (is_dark) "#141e33" else "#ffffff"
+    fg_col <- if (is_dark) "#e2e8f0" else "#1e293b"
+    grid_col <- if (is_dark) "#27354f" else "#e2e8f0"
+    bar_col <- if (is_dark) "#2dd4bf" else "#0ea5e9"
+    bar_border <- if (is_dark) "#141e33" else "#ffffff"
+    line_col <- if (is_dark) "#fbbf24" else "#f43f5e"
     op <- graphics::par(bg = bg_col, fg = fg_col, col.axis = fg_col, col.lab = fg_col, col.main = fg_col)
     on.exit(graphics::par(op), add = TRUE)
     h <- hist(df$mean_est, plot = FALSE)
@@ -191,8 +233,10 @@ server <- function(input, output, session) {
       xlab = "Estimated Mean Difference (d)",
       ylab = "Tasks"
     )
-    abline(v = input$effect_size, col = line_col, lwd = 2.4, lty = 2)
-    legend("topright", legend = sprintf("True d = %.2f", input$effect_size), col = line_col, text.col = fg_col, lty = 2, lwd = 2.4, bty = "n")
+    graphics::grid(nx = NA, ny = NULL, col = grid_col, lty = "dotted")
+    hist(df$mean_est, col = bar_col, border = bar_border, add = TRUE)
+    abline(v = input$effect_size, col = line_col, lwd = 2.8, lty = 2)
+    legend("topright", legend = sprintf("True d = %.2f", input$effect_size), col = line_col, text.col = fg_col, lty = 2, lwd = 2.8, bty = "n")
   })
 
   output$sbatch_preview <- renderText({

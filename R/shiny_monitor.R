@@ -60,7 +60,7 @@ mod_hpc_monitor_ui <- function(id, title = "Cluster Job Telemetry") {
             shiny::textOutput(ns("kpi_state"), inline = TRUE)
           ),
           theme = NULL,
-          class = "bg-body-tertiary text-body border",
+          class = "bg-body-tertiary text-body border sp-kpi-state",
           fill = FALSE
         ),
         bslib::value_box(
@@ -70,7 +70,7 @@ mod_hpc_monitor_ui <- function(id, title = "Cluster Job Telemetry") {
             shiny::textOutput(ns("kpi_progress"), inline = TRUE)
           ),
           theme = NULL,
-          class = "bg-body-tertiary text-body border",
+          class = "bg-body-tertiary text-body border sp-kpi-chunks",
           fill = FALSE
         ),
         bslib::value_box(
@@ -80,7 +80,7 @@ mod_hpc_monitor_ui <- function(id, title = "Cluster Job Telemetry") {
             shiny::textOutput(ns("kpi_rss"), inline = TRUE)
           ),
           theme = NULL,
-          class = "bg-body-tertiary text-body border",
+          class = "bg-body-tertiary text-body border sp-kpi-rss",
           fill = FALSE
         ),
         bslib::value_box(
@@ -90,7 +90,7 @@ mod_hpc_monitor_ui <- function(id, title = "Cluster Job Telemetry") {
             shiny::textOutput(ns("kpi_wall"), inline = TRUE)
           ),
           theme = NULL,
-          class = "bg-body-tertiary text-body border",
+          class = "bg-body-tertiary text-body border sp-kpi-wall",
           fill = FALSE
         )
       ),
