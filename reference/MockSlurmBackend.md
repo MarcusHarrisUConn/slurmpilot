@@ -380,7 +380,7 @@ The objects of this class are cloneable with this method.
 ``` r
 be <- MockSlurmBackend$new(max_workers = 2L)
 print(be)
-#> <<MockSlurmBackend>> root=/tmp/RtmpHVRu1N/slurmpilot_mock_19524adaa343,
+#> <<MockSlurmBackend>> root=/tmp/Rtmp2ryyk4/slurmpilot_mock_1a2f3567d691,
 #> max_workers=2, jobs=0, active_workers=0
 unlink(be$root_dir, recursive = TRUE)
 ```

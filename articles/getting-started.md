@@ -85,9 +85,9 @@ print(pilot)
 #> 
 #> ── slurmpilot Micro-Pilot Profile
 #> • Trials: 2/2 succeeded (isolated=TRUE, cpus=1)
-#> • Task exec time: median 0.005s, p90 0.005s, max 0.005s
-#> • Worker startup: median 0.213s
-#> • Memory (RSS): baseline 76.5 MB, peak max 77.0 MB, net max 0.5 MB
+#> • Task exec time: median 0.007s, p90 0.007s, max 0.007s
+#> • Worker startup: median 0.254s
+#> • Memory (RSS): baseline 76.4 MB, peak max 77.0 MB, net max 0.6 MB
 
 resources <- estimate_resources(
   pilot = pilot,
@@ -99,8 +99,8 @@ print(resources)
 #> ── slurmpilot SLURM Resource Plan
 #> • Workload: 12 tasks -> 3 array chunks (4 tasks/chunk)
 #> • SLURM flags: --array=1-3 --cpus-per-task=1 --mem=512M --time=00:05:00
-#> ℹ Predicted chunk walltime: 0.2s (expected 0.2s, startup overhead 91.4%)
-#> ℹ Predicted peak RSS: 84.7 MB -> requested 512M
+#> ℹ Predicted chunk walltime: 0.3s (expected 0.3s, startup overhead 90.7%)
+#> ℹ Predicted peak RSS: 84.8 MB -> requested 512M
 #> ℹ Estimated total compute: 0.00 CPU-hours
 
 tmp_root <- tempfile("sp_gs_")
@@ -121,7 +121,7 @@ print(status)
 #> ── slurmpilot Job Status: quickstart_power [COMPLETED]
 #> • Progress: 3/3 chunks (100%) | running=0, pending=0, failed=0, oom=0,
 #>   timeout=0, cancelled=0
-#> • Peak RSS max: 73.6 MB | Cumulative walltime: 0.13s
+#> • Peak RSS max: 74.0 MB | Cumulative walltime: 0.15s
 
 results <- slurm_collect(job, simplify = TRUE)
 head(results)
