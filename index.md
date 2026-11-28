@@ -1,6 +1,6 @@
 # slurmpilot
 
-> **Auto-profiling ‘SLURM’ HPC job orchestration, ‘Apptainer’ packaging,
+> **Auto-profiling ‘SLURM’ cluster orchestration, ‘Apptainer’ packaging,
 > and non-blocking ‘Shiny’ compute offloading for compute-heavy R
 > workflows.**
 
@@ -121,6 +121,20 @@ run <- slurm_autopilot(
 - [`vignette("troubleshooting-and-retries", package = "slurmpilot")`](https://marcusharrisphd.com/slurmpilot/articles/troubleshooting-and-retries.md)
 - [`vignette("pipelines-and-efficiency", package = "slurmpilot")`](https://marcusharrisphd.com/slurmpilot/articles/pipelines-and-efficiency.md)
 - Architecture & security audit: see `ARCHITECTURE.md` and `SECURITY.md`
+
+## Quantitative Research Suite
+
+`slurmpilot` is part of an interoperable six-package suite for
+reproducible quantitative research:
+
+| Package | Focus |
+|----|----|
+| [specshiny](https://marcusharrisphd.com/specshiny/) | Natural-language simulation study specification, interactive preview, and R/Quarto code compilation |
+| [airgapllm](https://marcusharrisphd.com/airgapllm/) | Verifiably offline local LLM workflows, PII redaction, k-anonymity auditing, and IRB compliance packets |
+| [llmmetric](https://marcusharrisphd.com/llmmetric/) | Psychometric validation, prediction-powered inference (PPI), and reliability auditing for LLM measurement |
+| [statci](https://marcusharrisphd.com/statci/) | Statistical verification, simulation calibration, multiverse auditing, and static code linting for CI |
+| **[slurmpilot](https://marcusharrisphd.com/slurmpilot/)** | Auto-profiling SLURM cluster orchestration, Apptainer packaging, and non-blocking Shiny offloading |
+| [rcapsule](https://marcusharrisphd.com/rcapsule/) | Reproducible research capsule manifests, Docker/Apptainer compilation, SBOMs, and sandbox verification |
 
 ## License
 

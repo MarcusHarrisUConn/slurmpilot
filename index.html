@@ -4,7 +4,12 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Auto-Profiling SLURM HPC Orchestration and Shiny Offloading • slurmpilot</title>
+<title>Auto-Profiling SLURM Cluster Orchestration and Shiny Offload • slurmpilot</title>
+<!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
+<link rel="icon" type="”image/svg+xml”" href="favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" sizes="any" href="favicon.ico">
+<link rel="manifest" href="site.webmanifest">
 <script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/Source_Sans_Pro-0.5.0/font.css" rel="stylesheet">
@@ -12,9 +17,10 @@
 <link href="deps/Source_Serif_4-0.5.0/font.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Auto-Profiling SLURM HPC Orchestration and Shiny Offloading">
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Auto-Profiling SLURM Cluster Orchestration and Shiny Offload">
 <meta name="description" content="Eliminates manual SLURM scripting, blind memory and walltime guessing, and Shiny server freezes for compute-heavy R workflows. Runs empirical micro-pilot replications in isolated child processes to measure true peak resident memory and runtime distributions, computes optimal SLURM array chunking (including Longest Processing Time load balancing) and resource flags, audits closures and globals before staging, scans project environments to emit reproducible Apptainer container recipes and batch scripts, orchestrates single-stage and multi-stage dependent job DAGs over remote SSH/SLURM or local parallel mock-SLURM with atomic SHA-256 checkpoints, independent parallel random-number streams, adaptive surgical retries, and post-mortem efficiency auditing, and provides non-blocking bslib/Shiny telemetry modules.">
 <meta property="og:description" content="Eliminates manual SLURM scripting, blind memory and walltime guessing, and Shiny server freezes for compute-heavy R workflows. Runs empirical micro-pilot replications in isolated child processes to measure true peak resident memory and runtime distributions, computes optimal SLURM array chunking (including Longest Processing Time load balancing) and resource flags, audits closures and globals before staging, scans project environments to emit reproducible Apptainer container recipes and batch scripts, orchestrates single-stage and multi-stage dependent job DAGs over remote SSH/SLURM or local parallel mock-SLURM with atomic SHA-256 checkpoints, independent parallel random-number streams, adaptive surgical retries, and post-mortem efficiency auditing, and provides non-blocking bslib/Shiny telemetry modules.">
+<meta property="og:image" content="https://marcusharrisphd.com/slurmpilot/logo.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -24,7 +30,7 @@
 
     <a class="navbar-brand me-2" href="index.html">slurmpilot</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -66,10 +72,15 @@
 </nav><div class="container template-home">
 <div class="row">
   <main id="main" class="col-md-9"><div class="section level1">
-<div class="page-header"><h1 id="slurmpilot">slurmpilot<a class="anchor" aria-label="anchor" href="#slurmpilot"></a>
-</h1></div>
+<div class="page-header">
+<img src="logo.png" class="logo" alt=""><h1 id="slurmpilot-">slurmpilot 
+<a class="anchor" aria-label="anchor" href="#slurmpilot-"></a>
+</h1>
+</div>
+<!-- badges: start -->
+
 <blockquote>
-<p><strong>Auto-profiling ‘SLURM’ HPC job orchestration, ‘Apptainer’ packaging, and non-blocking ‘Shiny’ compute offloading for compute-heavy R workflows.</strong></p>
+<p><strong>Auto-profiling ‘SLURM’ cluster orchestration, ‘Apptainer’ packaging, and non-blocking ‘Shiny’ compute offloading for compute-heavy R workflows.</strong></p>
 </blockquote>
 <p><code>slurmpilot</code> eliminates manual SLURM scripting, blind <code>--mem</code>/<code>--time</code> guessing, fragile container builds, correlated parallel RNG streams, and frozen Shiny servers for computational statistics workflows (Monte Carlo power studies, Bayesian MCMC, mixed-effects/DSEM models, and large-scale bootstraps).</p>
 <div class="section level2">
@@ -149,6 +160,47 @@
 </ul>
 </div>
 <div class="section level2">
+<h2 id="quantitative-research-suite">Quantitative Research Suite<a class="anchor" aria-label="anchor" href="#quantitative-research-suite"></a>
+</h2>
+<p><code>slurmpilot</code> is part of an interoperable six-package suite for reproducible quantitative research:</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th>Package</th>
+<th>Focus</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><a href="https://marcusharrisphd.com/specshiny/" class="external-link">specshiny</a></td>
+<td>Natural-language simulation study specification, interactive preview, and R/Quarto code compilation</td>
+</tr>
+<tr>
+<td><a href="https://marcusharrisphd.com/airgapllm/" class="external-link">airgapllm</a></td>
+<td>Verifiably offline local LLM workflows, PII redaction, k-anonymity auditing, and IRB compliance packets</td>
+</tr>
+<tr>
+<td><a href="https://marcusharrisphd.com/llmmetric/" class="external-link">llmmetric</a></td>
+<td>Psychometric validation, prediction-powered inference (PPI), and reliability auditing for LLM measurement</td>
+</tr>
+<tr>
+<td><a href="https://marcusharrisphd.com/statci/" class="external-link">statci</a></td>
+<td>Statistical verification, simulation calibration, multiverse auditing, and static code linting for CI</td>
+</tr>
+<tr>
+<td><strong><a href="https://marcusharrisphd.com/slurmpilot/">slurmpilot</a></strong></td>
+<td>Auto-profiling SLURM cluster orchestration, Apptainer packaging, and non-blocking Shiny offloading</td>
+</tr>
+<tr>
+<td><a href="https://marcusharrisphd.com/rcapsule/" class="external-link">rcapsule</a></td>
+<td>Reproducible research capsule manifests, Docker/Apptainer compilation, SBOMs, and sandbox verification</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level2">
 <h2 id="license">License<a class="anchor" aria-label="anchor" href="#license"></a>
 </h2>
 <p>MIT (c) 2026 Marcus Harris</p>
@@ -185,7 +237,14 @@
 </ul>
 </div>
 
-
+<div class="dev-status">
+<h2 data-toc-skip>Dev status</h2>
+<ul class="list-unstyled">
+<li><a href="https://github.com/MarcusHarrisUConn/slurmpilot/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/MarcusHarrisUConn/slurmpilot/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a></li>
+<li><a href="https://github.com/MarcusHarrisUConn/slurmpilot/actions/workflows/pkgdown.yaml" class="external-link"><img src="https://github.com/MarcusHarrisUConn/slurmpilot/actions/workflows/pkgdown.yaml/badge.svg" alt="pkgdown"></a></li>
+<li><a href="https://marcusharrisphd.com/slurmpilot/LICENSE-text.html"><img src="https://img.shields.io/badge/License-MIT-264653.svg" alt="License: MIT"></a></li>
+</ul>
+</div>
 
   </aside>
 </div>

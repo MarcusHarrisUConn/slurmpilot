@@ -1,4 +1,4 @@
-# slurmpilot: Auto-Profiling 'SLURM' HPC Orchestration and 'Shiny' Offloading
+# slurmpilot: Auto-Profiling 'SLURM' Cluster Orchestration and 'Shiny' Offload
 
 Eliminates manual 'SLURM' scripting, blind memory and walltime guessing,
 and 'Shiny' server freezes for compute-heavy R workflows. Runs empirical

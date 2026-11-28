@@ -137,6 +137,6 @@ print(pilot)
 #> ── slurmpilot Micro-Pilot Profile 
 #> • Trials: 2/2 succeeded (isolated=TRUE, cpus=1)
 #> • Task exec time: median 0.000s, p90 0.000s, max 0.000s
-#> • Worker startup: median 0.722s
-#> • Memory (RSS): baseline 96.4 MB, peak max 96.9 MB, net max 0.5 MB
+#> • Worker startup: median 0.502s
+#> • Memory (RSS): baseline 96.8 MB, peak max 97.0 MB, net max 0.2 MB
 ```

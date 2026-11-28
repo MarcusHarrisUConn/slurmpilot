@@ -222,5 +222,5 @@ streams, SSH/SCP builders, and SLURM output parsers.
 
 - [`slurmpilot`](https://marcusharrisphd.com/slurmpilot/reference/slurmpilot-package.md)
   [`slurmpilot-package`](https://marcusharrisphd.com/slurmpilot/reference/slurmpilot-package.md)
-  : slurmpilot: Auto-Profiling 'SLURM' HPC Orchestration and 'Shiny'
-  Offloading
+  : slurmpilot: Auto-Profiling 'SLURM' Cluster Orchestration and 'Shiny'
+  Offload

@@ -107,18 +107,18 @@ slurm_wait(job, poll_interval = 0.05)
 #> ── slurmpilot Job Status: slurmpilot_job [COMPLETED] 
 #> • Progress: 3/3 chunks (100%) | running=0, pending=0, failed=0, oom=0,
 #>   timeout=0, cancelled=0
-#> • Peak RSS max: 112.3 MB | Cumulative walltime: 2.26s
+#> • Peak RSS max: 120.4 MB | Cumulative walltime: 1.03s
 eff <- slurm_efficiency_report(job)
 print(eff)
 #> 
 #> ── slurmpilot Post-Mortem Efficiency Audit: slurmpilot_job [over_provisioned] 
-#> • Memory: 112.3 MB max / 2048 MB req (5.5% util, 94.5% waste)
-#> • Walltime: 1.0s max / 1800s req (0.1% util, 99.9% slack)
-#> • Load balance: straggler ratio 1.30x across 3 chunks
+#> • Memory: 120.4 MB max / 2048 MB req (5.9% util, 94.1% waste)
+#> • Walltime: 0.4s max / 1800s req (0.0% util, 100.0% slack)
+#> • Load balance: straggler ratio 1.18x across 3 chunks
 #> • Recommended next flags: --array=1-3 --cpus-per-task=1 --mem=256M
 #>   --time=00:05:00
-#> ℹ Memory waste is 94.5% (peak 112.3 MB vs 2G requested); tighten --mem to 256M.
-#> ℹ Walltime slack is 99.9% (max 1.0s vs 00:30:00 requested); tighten --time to
+#> ℹ Memory waste is 94.1% (peak 120.4 MB vs 2G requested); tighten --mem to 256M.
+#> ℹ Walltime slack is 100.0% (max 0.4s vs 00:30:00 requested); tighten --time to
 #>   00:05:00.
 unlink(be$root_dir, recursive = TRUE)
 ```
