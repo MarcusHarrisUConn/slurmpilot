@@ -249,12 +249,12 @@ Peak RSS and walltime from <code>MockSlurmBackend</code> or parsed
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">eff_over</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── slurmpilot Post-Mortem Efficiency Audit: mc_diamond_simulate [over_provisioned]</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Memory: 74.4 MB max / 512 MB req (14.5% util, 85.5% waste)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Memory: 74.0 MB max / 512 MB req (14.4% util, 85.6% waste)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Walltime: 0.0s max / 300s req (0.0% util, 100.0% slack)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Load balance: straggler ratio 1.00x across 2 chunks</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Recommended next flags: --array=1-2 --cpus-per-task=1 --mem=256M</span></span>
 <span><span class="co">#&gt;   --time=00:05:00</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Memory waste is 85.5% (peak 74.4 MB vs 512M requested); tighten --mem to</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Memory waste is 85.6% (peak 74.0 MB vs 512M requested); tighten --mem to</span></span>
 <span><span class="co">#&gt;   256M.</span></span>
 <span></span>
 <span><span class="co"># Example 2: Imbalanced HPC sacct run with a straggler chunk</span></span>
