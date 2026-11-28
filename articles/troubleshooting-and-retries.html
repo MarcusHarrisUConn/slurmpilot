@@ -17,7 +17,8 @@
 <link href="../deps/Source_Serif_4-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Troubleshooting, Adaptive Retries &amp; Reproducible Parallel RNG">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
+<meta property="og:title" content="Troubleshooting, Adaptive Retries &amp; Reproducible Parallel RNG">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -157,8 +158,8 @@ and <code>--time</code> (10 min -&gt; 15 min), and resubmits only chunks
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 9</span></span></span>
 <span><span class="co">#&gt;   retry_round timestamp             chunk_id trigger_state old_mem_mb new_mem_mb</span></span>
 <span><span class="co">#&gt;         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>           1 2026-11-28T20:19:55.…        2 OUT_OF_MEMORY        512        768</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>           1 2026-11-28T20:19:55.…        4 TIMEOUT              512        768</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>           1 2026-11-28T20:38:55.…        2 OUT_OF_MEMORY        512        768</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>           1 2026-11-28T20:38:55.…        4 TIMEOUT              512        768</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 3 more variables: old_time_sec &lt;int&gt;, new_time_sec &lt;int&gt;, adaptive &lt;lgl&gt;</span></span></span>
 <span></span>
 <span><span class="co"># Verify completed results in exact 1..8 order</span></span>
@@ -190,7 +191,7 @@ truncation or bit rot can never poison downstream inference:</p>
 <span><span class="va">chk</span><span class="op">$</span><span class="va">ok</span></span>
 <span><span class="co">#&gt; [1] FALSE</span></span>
 <span><span class="va">chk</span><span class="op">$</span><span class="va">reason</span></span>
-<span><span class="co">#&gt; [1] "SHA-256 sidecar mismatch (expected 3a5ddbfc7e6670241c303a5f6553ac689c78df6076847e4bf82814275f26f5d3, got be7ae413a07d95c204591ba3f54816ebed739200635898c7d38eed6cfe8f6b0e)."</span></span>
+<span><span class="co">#&gt; [1] "SHA-256 sidecar mismatch (expected 6cde46292dd51dd3d31ce80e2650d44e1632c2700b6194a577af91fc5e8b4e25, got 7245a43e0cf927b92d70731faf5c373373b8b1b169568170e6f0084bc7ff9d1d)."</span></span>
 <span></span>
 <span><span class="co"># Surgical retry of chunk 2 heals the corrupted checkpoint cleanly</span></span>
 <span><span class="va">job</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/slurm_retry.html">slurm_retry</a></span><span class="op">(</span><span class="va">job</span>, chunks <span class="op">=</span> <span class="fl">2L</span>, adaptive <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
@@ -237,7 +238,7 @@ draws between tasks within a chunk).</p>
 <span><span class="co">#&gt; ── slurmpilot Job Status: rng_verify [COMPLETED]</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Progress: 3/3 chunks (100%) | running=0, pending=0, failed=0, oom=0,</span></span>
 <span><span class="co">#&gt;   timeout=0, cancelled=0</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Peak RSS max: 73.5 MB | Cumulative walltime: 0.05s</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Peak RSS max: 73.7 MB | Cumulative walltime: 0.05s</span></span>
 <span><span class="va">rng_out</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/slurm_collect.html">slurm_collect</a></span><span class="op">(</span><span class="va">rng_job</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># All workers used L'Ecuyer-CMRG and produced empirically uncorrelated streams</span></span>

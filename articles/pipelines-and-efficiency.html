@@ -17,7 +17,8 @@
 <link href="../deps/Source_Serif_4-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Multi-Stage HPC Pipelines, Efficiency Auditing &amp; Container Handoff">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
+<meta property="og:title" content="Multi-Stage HPC Pipelines, Efficiency Auditing &amp; Container Handoff">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -249,12 +250,12 @@ Peak RSS and walltime from <code>MockSlurmBackend</code> or parsed
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">eff_over</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── slurmpilot Post-Mortem Efficiency Audit: mc_diamond_simulate [over_provisioned]</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Memory: 74.0 MB max / 512 MB req (14.4% util, 85.6% waste)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Memory: 74.2 MB max / 512 MB req (14.5% util, 85.5% waste)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Walltime: 0.0s max / 300s req (0.0% util, 100.0% slack)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Load balance: straggler ratio 1.00x across 2 chunks</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Load balance: straggler ratio 1.11x across 2 chunks</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Recommended next flags: --array=1-2 --cpus-per-task=1 --mem=256M</span></span>
 <span><span class="co">#&gt;   --time=00:05:00</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Memory waste is 85.6% (peak 74.0 MB vs 512M requested); tighten --mem to</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Memory waste is 85.5% (peak 74.2 MB vs 512M requested); tighten --mem to</span></span>
 <span><span class="co">#&gt;   256M.</span></span>
 <span></span>
 <span><span class="co"># Example 2: Imbalanced HPC sacct run with a straggler chunk</span></span>

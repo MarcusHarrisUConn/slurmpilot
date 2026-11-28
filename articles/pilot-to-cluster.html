@@ -17,7 +17,8 @@
 <link href="../deps/Source_Serif_4-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="From Micro-Pilot Profiling to Load-Balanced SLURM Arrays">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
+<meta property="og:title" content="From Micro-Pilot Profiling to Load-Balanced SLURM Arrays">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -135,7 +136,7 @@ profiled:</p>
 <span><span class="co">#&gt; ── slurmpilot Micro-Pilot Profile</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Trials: 3/3 succeeded (isolated=TRUE, cpus=1)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Task exec time: median 0.002s, p90 0.002s, max 0.002s</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Worker startup: median 0.204s</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Worker startup: median 0.206s</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Memory (RSS): baseline 76.4 MB, peak max 76.8 MB, net max 0.4 MB</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">pilot</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 13 × 2</span></span></span>
@@ -144,16 +145,16 @@ profiled:</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> n_trials                3       </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> n_ok                    3       </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> n_failed                0       </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> startup_median_sec      0.204   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> startup_median_sec      0.206   </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> exec_mean_sec           0.001<span style="text-decoration: underline;">67</span> </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> exec_sd_sec             0.000<span style="text-decoration: underline;">577</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> exec_q50_sec            0.002<span style="text-decoration: underline;">00</span> </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> exec_q90_sec            0.002<span style="text-decoration: underline;">00</span> </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> exec_q95_sec            0.002   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> exec_q95_sec            0.002<span style="text-decoration: underline;">00</span> </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> exec_max_sec            0.002<span style="text-decoration: underline;">00</span> </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span> baseline_rss_median_mb 76.4     </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span> peak_rss_max_mb        76.8     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">13</span> net_rss_max_mb          0.352</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">13</span> net_rss_max_mb          0.441</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">pilot</span>, engine <span class="op">=</span> <span class="st">"base"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="pilot-to-cluster_files/figure-html/pilot-profile-1.png" class="r-plt" alt="" width="672"></p>
 </div>

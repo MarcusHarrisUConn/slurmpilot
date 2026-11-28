@@ -17,7 +17,8 @@
 <link href="../deps/Source_Serif_4-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Apptainer Packaging, Remote SSH/SLURM &amp; Non-Blocking Shiny Offloading">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
+<meta property="og:title" content="Apptainer Packaging, Remote SSH/SLURM &amp; Non-Blocking Shiny Offloading">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -289,10 +290,10 @@ SSH/SCP commands offline:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">dry_job</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── slurmpilot Job Handle</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Job: dry_run_demo (id=slurm_20261128_201940_f0d463e4, backend=slurm_ssh)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Job: dry_run_demo (id=slurm_20261128_203841_47e5858a, backend=slurm_ssh)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Chunks: 2 (10 tasks, 2G, 00:15:00)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Workspace:</span></span>
-<span><span class="co">#&gt;   <span style="color: #0000BB;">/tmp/RtmplDxgch/sp_ssh_stage_1f6c6ee489c2/slurm_20261128_201940_f0d463e4</span></span></span>
+<span><span class="co">#&gt;   <span style="color: #0000BB;">/tmp/RtmpavVBwT/sp_ssh_stage_1f7169fbd2ff/slurm_20261128_203841_47e5858a</span></span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">dry_job</span><span class="op">$</span><span class="va">meta</span><span class="op">$</span><span class="va">dry_run_commands</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "mkdir"  "scp"    "sbatch"</span></span></code></pre></div>
 <p><code>slurmpilot</code> also exports hardened SLURM output parsers
