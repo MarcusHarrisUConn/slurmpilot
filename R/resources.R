@@ -67,14 +67,12 @@
 #' @seealso [pilot_run()], [resource_spec()], [plan_chunks()], [as_slurm_flags()]
 #' @export
 #' @examples
-#' args <- lapply(1:10, function(i) list(n = 200, seed = i))
+#' args <- lapply(1:10, function(i) list(n = 200))
 #' pilot <- pilot_run(
-#'   fun = function(x) {
-#'     set.seed(x$seed)
-#'     mean(rnorm(x$n))
-#'   },
+#'   fun = function(x) mean(rnorm(x$n)),
 #'   args_list = args,
-#'   n_pilot = 2L
+#'   n_pilot = 2L,
+#'   seed = 42L
 #' )
 #' res <- estimate_resources(pilot, n_tasks = 500L, target_chunk_minutes = 5)
 #' print(res)

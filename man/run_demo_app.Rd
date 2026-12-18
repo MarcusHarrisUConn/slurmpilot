@@ -33,14 +33,11 @@ retry, live UI responsiveness during heavy compute, and Apptainer/SLURM
 script export.
 }
 \examples{
-if (requireNamespace("shiny", quietly = TRUE) &&
-    requireNamespace("bslib", quietly = TRUE)) {
-  app <- run_demo_app(launch = FALSE)
-  inherits(app, "shiny.appobj")
-}
-\donttest{
+\dontshow{if (requireNamespace("shiny", quietly = TRUE) && requireNamespace("bslib", quietly = TRUE) && requireNamespace("htmltools", quietly = TRUE)) withAutoprint(\{ # examplesIf}
+app <- run_demo_app(launch = FALSE)
+inherits(app, "shiny.appobj")
 if (interactive()) {
   run_demo_app()
 }
-}
+\dontshow{\}) # examplesIf}
 }

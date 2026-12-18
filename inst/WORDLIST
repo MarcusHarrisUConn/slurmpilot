@@ -19,6 +19,8 @@ IRB
 KPI
 Kahn
 Kahn's
+Kelton
+L'Ecuyer
 LLM
 LPT
 LSF
@@ -45,7 +47,9 @@ SCP
 SHA
 SLURM
 SLURM's
+Simard
 Stderr
+TCOM
 Toolchain
 Toolchains
 UI
@@ -65,6 +69,7 @@ deserialization
 deserialized
 deserializes
 deterministically
+doi
 env
 filesystem
 filesystems
@@ -81,6 +86,7 @@ metacharacter
 misparsing
 mortem
 natively
+opre
 oversubscription
 parsers
 pkgdown

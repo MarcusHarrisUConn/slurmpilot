@@ -305,7 +305,9 @@ plot.slurmpilot_efficiency <- function(x, engine = c("base", "ggplot2"), ...) {
   m <- x$metrics
 
   if (engine == "ggplot2") {
-    rlang::check_installed("ggplot2", reason = "to plot efficiency reports with ggplot2")
+    if (!requireNamespace("ggplot2", quietly = TRUE)) {
+      cli::cli_abort("Package {.pkg ggplot2} is required when {.code engine = 'ggplot2'}. Install it with {.code install.packages('ggplot2')}.")
+    }
     df <- rbind(
       tibble::tibble(
         chunk = factor(paste0("#", ch$chunk_id), levels = paste0("#", ch$chunk_id)),

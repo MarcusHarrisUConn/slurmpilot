@@ -22,16 +22,11 @@
 #' @return A `shiny.appobj` object when `launch = FALSE`, or invisibly the
 #'   result of [shiny::runApp()] when `launch = TRUE`.
 #' @export
-#' @examples
-#' if (requireNamespace("shiny", quietly = TRUE) &&
-#'     requireNamespace("bslib", quietly = TRUE)) {
-#'   app <- run_demo_app(launch = FALSE)
-#'   inherits(app, "shiny.appobj")
-#' }
-#' \donttest{
+#' @examplesIf requireNamespace("shiny", quietly = TRUE) && requireNamespace("bslib", quietly = TRUE) && requireNamespace("htmltools", quietly = TRUE)
+#' app <- run_demo_app(launch = FALSE)
+#' inherits(app, "shiny.appobj")
 #' if (interactive()) {
 #'   run_demo_app()
-#' }
 #' }
 run_demo_app <- function(launch.browser = interactive(), port = NULL, launch = TRUE, ...) {
   sp_check_shiny_deps()

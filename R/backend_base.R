@@ -286,6 +286,7 @@ SlurmBackend <- R6::R6Class(
     name = "abstract",
 
     #' @description Initialize the backend.
+    #' @return Invisibly returns the initialized `SlurmBackend` object.
     initialize = function() {
       invisible(self)
     },
@@ -374,6 +375,7 @@ SlurmBackend <- R6::R6Class(
 
     #' @description Clean up local staging files for a job.
     #' @param job A `slurmpilot_job` handle.
+    #' @return Invisibly returns `TRUE`.
     cleanup = function(job) {
       checkmate::assert_class(job, "slurmpilot_job")
       if (!is.null(job$local_dir) && dir.exists(job$local_dir)) {
@@ -383,6 +385,7 @@ SlurmBackend <- R6::R6Class(
     },
 
     #' @description Print a concise summary of the backend.
+    #' @return Invisibly returns `self`.
     print = function() {
       cli::cli_inform("<{.cls {class(self)[[1L]]}}> (backend: {self$name})")
       invisible(self)

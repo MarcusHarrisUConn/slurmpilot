@@ -28,18 +28,16 @@ sp_state_badge_class <- function(state) {
 #' @return A `bslib` card UI element.
 #' @seealso [mod_hpc_monitor_server()], [mod_hpc_submit_ui()]
 #' @export
-#' @examples
-#' if (requireNamespace("shiny", quietly = TRUE) &&
-#'     requireNamespace("bslib", quietly = TRUE)) {
-#'   ui <- mod_hpc_monitor_ui("hpc_mon")
-#'   inherits(ui, "shiny.tag")
-#' }
+#' @examplesIf requireNamespace("shiny", quietly = TRUE) && requireNamespace("bslib", quietly = TRUE) && requireNamespace("htmltools", quietly = TRUE)
+#' ui <- mod_hpc_monitor_ui("hpc_mon")
+#' inherits(ui, "shiny.tag")
 mod_hpc_monitor_ui <- function(id, title = "Cluster Job Telemetry") {
   sp_check_shiny_deps()
   ns <- shiny::NS(id)
 
   bslib::card(
     fill = FALSE,
+    full_screen = TRUE,
     class = "mb-3",
     bslib::card_header(
       htmltools::div(
@@ -146,27 +144,22 @@ mod_hpc_monitor_ui <- function(id, title = "Cluster Job Telemetry") {
 #'
 #' @seealso [mod_hpc_monitor_ui()], [mod_hpc_submit_server()]
 #' @export
-#' @examples
-#' \donttest{
-#' if (interactive() && requireNamespace("shiny", quietly = TRUE) &&
-#'     requireNamespace("bslib", quietly = TRUE)) {
-#'   ui <- bslib::page_fluid(
-#'     mod_hpc_submit_ui("sub"),
-#'     mod_hpc_monitor_ui("mon")
+#' @examplesIf interactive() && requireNamespace("shiny", quietly = TRUE) && requireNamespace("bslib", quietly = TRUE) && requireNamespace("htmltools", quietly = TRUE)
+#' ui <- bslib::page_fluid(
+#'   mod_hpc_submit_ui("sub"),
+#'   mod_hpc_monitor_ui("mon")
+#' )
+#' server <- function(input, output, session) {
+#'   be <- mock_slurm_backend(max_workers = 2L)
+#'   sub <- mod_hpc_submit_server(
+#'     "sub",
+#'     backend = be,
+#'     fun = function(x) x^2,
+#'     args_builder = function(n) as.list(seq_len(n))
 #'   )
-#'   server <- function(input, output, session) {
-#'     be <- mock_slurm_backend(max_workers = 2L)
-#'     sub <- mod_hpc_submit_server(
-#'       "sub",
-#'       backend = be,
-#'       fun = function(x) x^2,
-#'       args_builder = function(n) as.list(seq_len(n))
-#'     )
-#'     mod_hpc_monitor_server("mon", job = sub$job)
-#'   }
-#'   shiny::shinyApp(ui, server)
+#'   mod_hpc_monitor_server("mon", job = sub$job)
 #' }
-#' }
+#' shiny::shinyApp(ui, server)
 mod_hpc_monitor_server <- function(
   id,
   job,
@@ -184,18 +177,72 @@ mod_hpc_monitor_server <- function(
   shiny::moduleServer(id, function(input, output, session) {
     active_job_rv <- shiny::reactiveVal(NULL)
     status_rv <- shiny::reactiveVal(NULL)
+    state_rv <- shiny::reactiveVal(NULL)
+    counts_rv <- shiny::reactiveVal(NULL)
+    log_version_rv <- shiny::reactiveVal(0L)
+    poll_kick_rv <- shiny::reactiveVal(0L)
     results_rv <- shiny::reactiveVal(NULL)
     polling_rv <- shiny::reactiveVal(TRUE)
     retry_count_rv <- shiny::reactiveVal(0L)
 
+    status_changed <- function(old_st, new_st) {
+      if (is.null(old_st) || is.null(new_st)) {
+        return(!identical(old_st, new_st))
+      }
+      !identical(old_st$job_id, new_st$job_id) ||
+        !identical(old_st$state, new_st$state) ||
+        !identical(old_st$chunks, new_st$chunks)
+    }
+
+    log_signature <- function(st) {
+      if (is.null(st)) return(NULL)
+      list(
+        job_id = st$job_id,
+        state = st$state,
+        states = st$chunks$state,
+        attempts = st$chunks$attempt
+      )
+    }
+
     refresh_status <- function(j) {
       if (is.null(j)) {
         status_rv(NULL)
+        state_rv(NULL)
+        counts_rv(NULL)
         return(invisible(NULL))
       }
-      st <- slurm_status(j)
-      status_rv(st)
-      if (isTRUE(auto_collect) && identical(st$state, "COMPLETED") && is.null(results_rv())) {
+      st <- tryCatch(
+        slurm_status(j),
+        error = function(e) {
+          shiny::showNotification(
+            paste("Status poll failed:", sp_escape_ui_text(conditionMessage(e), 300L)),
+            type = "error"
+          )
+          NULL
+        }
+      )
+      if (is.null(st)) {
+        return(invisible(shiny::isolate(status_rv())))
+      }
+      prev <- shiny::isolate(status_rv())
+      if (status_changed(prev, st)) {
+        status_rv(st)
+      }
+      state_rv(st$state)
+      counts_rv(c(
+        n_chunks = st$n_chunks,
+        n_completed = st$n_completed,
+        n_running = st$n_running,
+        n_pending = st$n_pending,
+        n_failed = st$n_failed,
+        n_oom = st$n_oom,
+        n_timeout = st$n_timeout,
+        n_cancelled = st$n_cancelled
+      ))
+      if (!identical(log_signature(prev), log_signature(st))) {
+        log_version_rv(shiny::isolate(log_version_rv()) + 1L)
+      }
+      if (isTRUE(auto_collect) && identical(st$state, "COMPLETED") && is.null(shiny::isolate(results_rv()))) {
         res <- tryCatch(
           slurm_collect(j, simplify = simplify),
           error = function(e) NULL
@@ -220,23 +267,27 @@ mod_hpc_monitor_server <- function(
           as.character(seq_len(j$resources$n_chunks)),
           paste("Chunk", seq_len(j$resources$n_chunks))
         )
+        shiny::freezeReactiveValue(input, "log_chunk")
         shiny::updateSelectInput(session, "log_chunk", choices = choices, selected = "1")
         refresh_status(j)
       } else {
-        status_rv(NULL)
+        refresh_status(NULL)
       }
     }, ignoreNULL = FALSE)
 
-    # Non-blocking self-throttling poll loop (strictly isolated to prevent reactive loops)
-    poll_timer <- shiny::reactiveTimer(poll_ms, session)
+    # Non-blocking on-demand poll loop (zero idle wakeups when paused/idle/terminal;
+    # schedules next tick only after refresh_status() returns)
     shiny::observe({
-      poll_timer()
-      if (!isTRUE(shiny::isolate(polling_rv()))) return()
-      j <- shiny::isolate(active_job_rv())
+      poll_kick_rv()
+      if (!isTRUE(polling_rv())) return()
+      j <- active_job_rv()
       if (is.null(j)) return()
       cur_st <- shiny::isolate(status_rv())
       if (!is.null(cur_st) && isTRUE(cur_st$is_terminal)) return()
-      refresh_status(j)
+      st <- refresh_status(j)
+      if (!is.null(st) && !isTRUE(st$is_terminal)) {
+        shiny::invalidateLater(poll_ms, session)
+      }
     })
 
     # Surgical retry of failed/OOM/timeout/cancelled chunks (with retry cap & memory ceiling)
@@ -256,20 +307,39 @@ mod_hpc_monitor_server <- function(
       if (!is.null(mem_mult) && j$resources$mem_mb * mem_mult > 1048576) {
         mem_mult <- NULL
       }
-      j_updated <- slurm_retry(j, mem_multiplier = mem_mult)
+      j_updated <- tryCatch(
+        slurm_retry(j, mem_multiplier = mem_mult),
+        error = function(e) {
+          shiny::showNotification(
+            paste("Retry failed:", sp_escape_ui_text(conditionMessage(e), 300L)),
+            type = "error"
+          )
+          NULL
+        }
+      )
+      if (is.null(j_updated)) return()
       retry_count_rv(retry_count_rv() + 1L)
       active_job_rv(j_updated)
       results_rv(NULL)
       polling_rv(TRUE)
       shiny::updateActionButton(session, "toggle_poll", label = "Pause Polling")
       refresh_status(j_updated)
+      poll_kick_rv(shiny::isolate(poll_kick_rv()) + 1L)
     })
 
     # Cancel active chunks
     shiny::observeEvent(input$cancel_job, {
       j <- active_job_rv()
       if (is.null(j)) return()
-      slurm_cancel(j)
+      tryCatch(
+        slurm_cancel(j),
+        error = function(e) {
+          shiny::showNotification(
+            paste("Cancel failed:", sp_escape_ui_text(conditionMessage(e), 300L)),
+            type = "error"
+          )
+        }
+      )
       refresh_status(j)
     })
 
@@ -307,21 +377,21 @@ mod_hpc_monitor_server <- function(
 
     # Outputs
     output$status_badge <- shiny::renderUI({
-      st <- status_rv()
-      if (is.null(st)) {
+      st_name <- state_rv()
+      if (is.null(st_name)) {
         return(htmltools::span(class = "badge bg-body-secondary text-body border", "Idle"))
       }
-      htmltools::span(class = paste("badge", sp_state_badge_class(st$state)), st$state)
+      htmltools::span(class = paste("badge", sp_state_badge_class(st_name)), st_name)
     })
 
     output$kpi_state <- shiny::renderText({
-      st <- status_rv()
-      if (is.null(st)) "Idle" else st$state
+      st_name <- state_rv()
+      if (is.null(st_name)) "Idle" else st_name
     })
 
     output$kpi_progress <- shiny::renderText({
-      st <- status_rv()
-      if (is.null(st)) "0 / 0" else sprintf("%d / %d", st$n_completed, st$n_chunks)
+      cnt <- counts_rv()
+      if (is.null(cnt)) "0 / 0" else sprintf("%d / %d", cnt[["n_completed"]], cnt[["n_chunks"]])
     })
 
     output$kpi_rss <- shiny::renderText({
@@ -335,26 +405,30 @@ mod_hpc_monitor_server <- function(
     })
 
     output$progress_bar <- shiny::renderUI({
-      st <- status_rv()
-      if (is.null(st) || st$n_chunks == 0L) {
+      cnt <- counts_rv()
+      if (is.null(cnt) || cnt[["n_chunks"]] == 0L) {
         return(htmltools::div(class = "progress", style = "height: 18px;"))
       }
-      pct <- function(n) sprintf("%.1f%%", 100 * n / st$n_chunks)
-      n_err <- st$n_failed + st$n_oom + st$n_timeout + st$n_cancelled
+      n_chunks <- cnt[["n_chunks"]]
+      n_completed <- cnt[["n_completed"]]
+      n_running <- cnt[["n_running"]]
+      n_pending <- cnt[["n_pending"]]
+      n_err <- cnt[["n_failed"]] + cnt[["n_oom"]] + cnt[["n_timeout"]] + cnt[["n_cancelled"]]
+      pct <- function(n) sprintf("%.1f%%", 100 * n / n_chunks)
       htmltools::div(
         class = "progress mt-3",
         style = "height: 22px; min-height: 22px; flex-shrink: 0;",
         htmltools::div(
           class = "progress-bar bg-success",
           role = "progressbar",
-          style = paste0("width: ", pct(st$n_completed)),
-          if (st$n_completed > 0L) sprintf("%d done", st$n_completed) else ""
+          style = paste0("width: ", pct(n_completed)),
+          if (n_completed > 0L) sprintf("%d done", n_completed) else ""
         ),
         htmltools::div(
           class = "progress-bar progress-bar-striped progress-bar-animated bg-primary",
           role = "progressbar",
-          style = paste0("width: ", pct(st$n_running)),
-          if (st$n_running > 0L) sprintf("%d run", st$n_running) else ""
+          style = paste0("width: ", pct(n_running)),
+          if (n_running > 0L) sprintf("%d run", n_running) else ""
         ),
         htmltools::div(
           class = "progress-bar bg-danger",
@@ -365,8 +439,8 @@ mod_hpc_monitor_server <- function(
         htmltools::div(
           class = "progress-bar bg-secondary",
           role = "progressbar",
-          style = paste0("width: ", pct(st$n_pending)),
-          if (st$n_pending > 0L) sprintf("%d queue", st$n_pending) else ""
+          style = paste0("width: ", pct(n_pending)),
+          if (n_pending > 0L) sprintf("%d queue", n_pending) else ""
         )
       )
     })
@@ -421,15 +495,18 @@ mod_hpc_monitor_server <- function(
     })
 
     output$chunk_log_text <- shiny::renderText({
+      log_version_rv()
       j <- active_job_rv()
       cid <- sp_clamp_int(input$log_chunk, default = NA_integer_, lower = 1L, upper = if (!is.null(j)) j$resources$n_chunks else 1L)
-      st <- status_rv()
-      if (is.null(j) || is.na(cid) || is.null(st)) {
+      if (is.null(j) || is.na(cid) || is.null(shiny::isolate(status_rv()))) {
         return("No chunk logs available yet.")
       }
-      lg <- slurm_logs(j, chunk_id = cid)[[1L]]
-      out_clean <- sp_escape_ui_text(lg$stdout, max_chars = 8000L)
-      err_clean <- sp_escape_ui_text(lg$stderr, max_chars = 8000L)
+      lg_res <- tryCatch(
+        slurm_logs(j, chunk_id = cid)[[1L]],
+        error = function(e) list(stdout = "", stderr = paste("Failed to retrieve logs:", conditionMessage(e)))
+      )
+      out_clean <- sp_escape_ui_text(lg_res$stdout, max_chars = 8000L)
+      err_clean <- sp_escape_ui_text(lg_res$stderr, max_chars = 8000L)
       paste0(
         "=== STDOUT (chunk ", cid, ") ===\n",
         if (nzchar(out_clean)) out_clean else "(empty)",

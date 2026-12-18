@@ -1,10 +1,14 @@
 # Non-blocking Shiny micro-pilot & HPC job submission module
 
 sp_check_shiny_deps <- function() {
-  rlang::check_installed(
-    c("shiny", "bslib", "htmltools"),
-    reason = "to use slurmpilot Shiny modules"
-  )
+  pkgs <- c("shiny", "bslib", "htmltools")
+  missing_pkgs <- pkgs[!vapply(pkgs, requireNamespace, logical(1L), quietly = TRUE)]
+  if (length(missing_pkgs) > 0L) {
+    cli::cli_abort(
+      "Package{?s} {.pkg {missing_pkgs}} {?is/are} required to use {.pkg slurmpilot} Shiny modules. Install {?it/them} with {.code install.packages({deparse(missing_pkgs)})}."
+    )
+  }
+  invisible(TRUE)
 }
 
 #' Shiny UI Module for Micro-Pilot Auto-Sizing and HPC Job Submission
@@ -29,12 +33,9 @@ sp_check_shiny_deps <- function() {
 #' @return A `bslib` card UI element.
 #' @seealso [mod_hpc_submit_server()], [mod_hpc_monitor_ui()]
 #' @export
-#' @examples
-#' if (requireNamespace("shiny", quietly = TRUE) &&
-#'     requireNamespace("bslib", quietly = TRUE)) {
-#'   ui <- mod_hpc_submit_ui("hpc_sub", default_n_tasks = 12L)
-#'   inherits(ui, "shiny.tag")
-#' }
+#' @examplesIf requireNamespace("shiny", quietly = TRUE) && requireNamespace("bslib", quietly = TRUE) && requireNamespace("htmltools", quietly = TRUE)
+#' ui <- mod_hpc_submit_ui("hpc_sub", default_n_tasks = 12L)
+#' inherits(ui, "shiny.tag")
 mod_hpc_submit_ui <- function(
   id,
   title = "HPC Micro-Pilot & Submission",
@@ -144,23 +145,18 @@ mod_hpc_submit_ui <- function(
 #'
 #' @seealso [mod_hpc_submit_ui()], [mod_hpc_monitor_server()]
 #' @export
-#' @examples
-#' \donttest{
-#' if (interactive() && requireNamespace("shiny", quietly = TRUE) &&
-#'     requireNamespace("bslib", quietly = TRUE)) {
-#'   ui <- bslib::page_fluid(mod_hpc_submit_ui("sub"))
-#'   server <- function(input, output, session) {
-#'     be <- mock_slurm_backend(max_workers = 2L)
-#'     mod_hpc_submit_server(
-#'       "sub",
-#'       backend = be,
-#'       fun = function(x) x^2,
-#'       args_builder = function(n) as.list(seq_len(n))
-#'     )
-#'   }
-#'   shiny::shinyApp(ui, server)
+#' @examplesIf interactive() && requireNamespace("shiny", quietly = TRUE) && requireNamespace("bslib", quietly = TRUE) && requireNamespace("htmltools", quietly = TRUE)
+#' ui <- bslib::page_fluid(mod_hpc_submit_ui("sub"))
+#' server <- function(input, output, session) {
+#'   be <- mock_slurm_backend(max_workers = 2L)
+#'   mod_hpc_submit_server(
+#'     "sub",
+#'     backend = be,
+#'     fun = function(x) x^2,
+#'     args_builder = function(n) as.list(seq_len(n))
+#'   )
 #' }
-#' }
+#' shiny::shinyApp(ui, server)
 mod_hpc_submit_server <- function(
   id,
   backend,
@@ -222,7 +218,6 @@ mod_hpc_submit_server <- function(
       pilot_state$current_k <- k
       task_idx <- pilot_state$indices[[k]]
       p <- pilot_state$params
-      task_seed <- if (!is.null(p$seed)) as.integer(p$seed + task_idx) else NULL
 
       payload_path <- file.path(pilot_state$tmp_dir, sprintf("payload_%03d.rds", k))
       saveRDS(
@@ -304,10 +299,10 @@ mod_hpc_submit_server <- function(
       }
     }
 
-    pilot_timer <- shiny::reactiveTimer(poll_ms, session)
-
     shiny::observe({
-      pilot_timer()
+      if (!isTRUE(is_piloting_rv())) {
+        return()
+      }
       if (!isTRUE(pilot_state$active) || is.null(pilot_state$proc)) {
         return()
       }
@@ -318,6 +313,7 @@ mod_hpc_submit_server <- function(
         if (!is.na(rss)) {
           pilot_state$rss_samples <- c(pilot_state$rss_samples, rss)
         }
+        shiny::invalidateLater(poll_ms, session)
         return()
       }
 
@@ -376,6 +372,7 @@ mod_hpc_submit_server <- function(
 
       if (k < length(pilot_state$indices)) {
         spawn_next_pilot_trial()
+        shiny::invalidateLater(poll_ms, session)
       } else {
         finalize_pilot()
       }

@@ -10,7 +10,7 @@ throttled by a configurable concurrency queue (\code{max_workers}). Supports liv
 OS RSS polling via \code{ps}, disk-based atomic chunk checkpoints, real or
 simulated \code{FAILED} / \code{OUT_OF_MEMORY} / \code{TIMEOUT} / \code{CANCELLED} states,
 surgical retry of failed chunks, cancellation, log inspection, and ordered
-result collection — enabling 100\% offline development and testing on a laptop.
+result collection, enabling 100\% offline development and testing on a laptop.
 }
 \examples{
 be <- MockSlurmBackend$new(max_workers = 2L)
@@ -107,6 +107,9 @@ always forwarded). Default \code{TRUE}.}
     }
     \if{html}{\out{</div>}}
   }
+  \subsection{Returns}{
+    Invisibly returns the initialized \code{MockSlurmBackend} object.
+  }
 }
 
 \if{html}{\out{<hr>}}
@@ -133,6 +136,9 @@ always forwarded). Default \code{TRUE}.}
       \item{\code{fail_once}}{Logical; if \code{TRUE} (default), faults trigger only on attempt 1.}
     }
     \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    Invisibly returns \code{self}.
   }
 }
 
@@ -300,6 +306,9 @@ always forwarded). Default \code{TRUE}.}
     \if{html}{\out{<div class="r">}}
     \preformatted{MockSlurmBackend$print()}
     \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    Invisibly returns \code{self}.
   }
 }
 

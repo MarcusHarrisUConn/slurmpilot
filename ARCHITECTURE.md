@@ -129,9 +129,9 @@ Given $N$ total tasks (`n_tasks`) and successful pilot measurements:
 
 ### 3.1 Toolchain & Dependency Scanning (`scan_project_env()`)
 Scans three complementary sources in a project directory:
-1. `renv.lock` (JSON) — pins R version, package versions, and repositories.
-2. `DESCRIPTION` (DCF) — extracts `Depends`, `Imports`, and optionally `Suggests`.
-3. Project `.R`, `.Rmd`, and `.qmd` source files — parses `library()`, `require()`, `requireNamespace()`, and `pkg::fn` references.
+1. `renv.lock` (JSON): pins R version, package versions, and repositories.
+2. `DESCRIPTION` (DCF): extracts `Depends`, `Imports`, and optionally `Suggests`.
+3. Project `.R`, `.Rmd`, and `.qmd` source files: parses `library()`, `require()`, `requireNamespace()`, and `pkg::fn` references.
 
 Detected packages are matched against `toolchain_registry()` to infer compiled toolchains (`cpp`, `cmdstan`, `rstan`, `tmb`, `jags`, `spatial`, `http_ssl`, `linear_algebra`, `graphics`, `arrow`) and the exact minimal Debian/Ubuntu `apt-get` system packages required inside a `rocker/r-ver:<R_version>` container.
 

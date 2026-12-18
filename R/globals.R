@@ -224,27 +224,30 @@ inspect_job_globals <- function(
 
   # 2. Inspect explicit globals table (also detect nested envs & secret names)
   globals_tbl <- if (length(globals) > 0L) {
-    rows <- lapply(names(globals), function(nm) {
+    global_nms <- names(globals)
+    rows <- vector("list", length(global_nms))
+    for (i in seq_along(global_nms)) {
+      nm <- global_nms[[i]]
       val <- globals[[nm]]
       if (sp_is_secret_env_name(nm) && sp_has_nonempty_secret_value(val)) {
-        secret_objects <<- c(secret_objects, nm)
+        secret_objects <- c(secret_objects, nm)
       }
       if (!inherits(val, "slurmpilot_globals_report") &&
           (is.environment(val) || is.list(val) || inherits(val, "formula"))) {
         nested_sec <- sp_scan_nested_secrets(val, prefix = nm)
-        if (length(nested_sec) > 0L) secret_objects <<- c(secret_objects, nested_sec)
+        if (length(nested_sec) > 0L) secret_objects <- c(secret_objects, nested_sec)
       }
       sz_mb <- if (is.environment(val) || inherits(val, "formula") || (is.list(val) && !is.data.frame(val))) {
         max(as.numeric(utils::object.size(val)) / (1024^2), sp_serialized_size_mb(val))
       } else {
         as.numeric(utils::object.size(val)) / (1024^2)
       }
-      tibble::tibble(
+      rows[[i]] <- tibble::tibble(
         name = nm,
         class = paste(class(val), collapse = "/"),
         size_mb = sz_mb
       )
-    })
+    }
     df <- do.call(rbind, rows)
     df[order(-df$size_mb, df$name), , drop = FALSE]
   } else {

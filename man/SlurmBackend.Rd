@@ -46,6 +46,9 @@ print(be)
     \preformatted{SlurmBackend$new()}
     \if{html}{\out{</div>}}
   }
+  \subsection{Returns}{
+    Invisibly returns the initialized \code{SlurmBackend} object.
+  }
 }
 
 \if{html}{\out{<hr>}}
@@ -229,6 +232,9 @@ print(be)
     }
     \if{html}{\out{</div>}}
   }
+  \subsection{Returns}{
+    Invisibly returns \code{TRUE}.
+  }
 }
 
 \if{html}{\out{<hr>}}
@@ -240,6 +246,9 @@ print(be)
     \if{html}{\out{<div class="r">}}
     \preformatted{SlurmBackend$print()}
     \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    Invisibly returns \code{self}.
   }
 }
 

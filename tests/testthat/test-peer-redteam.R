@@ -631,6 +631,7 @@ test_that("M5: bounded array expansion, fast squeue parsing, and sacct signal ex
 test_that("M6: mod_hpc_submit_server catches empty or failing args_builder without crashing Shiny session", {
   skip_if_not_installed("shiny")
   skip_if_not_installed("bslib")
+  skip_if_not_installed("htmltools")
 
   be <- mock_slurm_backend(max_workers = 1L)
   withr::defer(unlink(be$root_dir, recursive = TRUE, force = TRUE))

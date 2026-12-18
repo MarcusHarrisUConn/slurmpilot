@@ -3,12 +3,12 @@
 sp_pilot_child_runner <- function(payload_path) {
   payload <- readRDS(payload_path)
   cpus <- as.character(payload$cpus_per_task)
-  Sys.setenv(
+  withr::local_envvar(c(
     OMP_NUM_THREADS = cpus,
     OPENBLAS_NUM_THREADS = cpus,
     MKL_NUM_THREADS = cpus,
     VECLIB_MAXIMUM_THREADS = cpus
-  )
+  ))
 
   for (pkg in payload$packages) {
     suppressPackageStartupMessages(
@@ -17,24 +17,19 @@ sp_pilot_child_runner <- function(payload_path) {
   }
 
   fn <- payload$fun
-  if (length(payload$globals) > 0L) {
+  if (length(payload$globals) > 0L && !is.primitive(fn)) {
     parent_env <- environment(fn)
     if (is.null(parent_env)) {
-      parent_env <- globalenv()
+      parent_env <- baseenv()
     }
     eval_env <- list2env(payload$globals, parent = parent_env)
     environment(fn) <- eval_env
   }
 
   if (!is.null(payload$task_seed)) {
-    RNGkind("L'Ecuyer-CMRG")
-    set.seed(as.integer(payload$task_seed))
-    s <- get(".Random.seed", envir = globalenv(), inherits = FALSE)
-    task_idx <- as.integer(payload$task_index %||% 1L)
-    for (step in seq_len(max(1L, task_idx))) {
-      s <- parallel::nextRNGStream(s)
-    }
-    assign(".Random.seed", s, envir = globalenv())
+    task_idx <- if (is.null(payload$task_index)) 1L else as.integer(payload$task_index)
+    derived_seed <- as.integer(((as.numeric(payload$task_seed) + as.numeric(task_idx) - 1) %% 2147483646) + 1)
+    withr::local_seed(derived_seed, .rng_kind = "L'Ecuyer-CMRG")
   }
 
   self_rss_mb <- function() {
@@ -48,17 +43,10 @@ sp_pilot_child_runner <- function(payload_path) {
   t_start_wall <- as.numeric(Sys.time())
   pt0 <- proc.time()
 
-  status <- "OK"
-  err_msg <- NA_character_
-  result <- NULL
-
-  tryCatch(
-    {
-      result <- fn(payload$arg)
-    },
+  exec_out <- tryCatch(
+    list(status = "OK", error = NA_character_, result = fn(payload$arg)),
     error = function(e) {
-      status <<- "FAILED"
-      err_msg <<- conditionMessage(e)
+      list(status = "FAILED", error = conditionMessage(e), result = NULL)
     }
   )
 
@@ -67,8 +55,8 @@ sp_pilot_child_runner <- function(payload_path) {
   post_rss_mb <- self_rss_mb()
 
   list(
-    status = status,
-    error = err_msg,
+    status = exec_out$status,
+    error = exec_out$error,
     t_start_wall = t_start_wall,
     t_end_wall = t_end_wall,
     exec_sec = max(0, as.numeric((pt1 - pt0)[["elapsed"]])),
@@ -76,7 +64,7 @@ sp_pilot_child_runner <- function(payload_path) {
     cpu_sys_sec = max(0, as.numeric((pt1 - pt0)[["sys.self"]] + (pt1 - pt0)[["sys.child"]])),
     baseline_rss_mb = baseline_rss_mb,
     post_rss_mb = post_rss_mb,
-    result_size_bytes = as.numeric(utils::object.size(result))
+    result_size_bytes = as.numeric(utils::object.size(exec_out$result))
   )
 }
 
@@ -97,23 +85,10 @@ sp_select_pilot_indices <- function(n_total, n_pilot, sample_method, seed = NULL
     },
     random = {
       if (!is.null(seed)) {
-        old_seed <- if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) {
-          get(".Random.seed", envir = globalenv(), inherits = FALSE)
-        } else {
-          NULL
-        }
-        on.exit({
-          if (is.null(old_seed)) {
-            if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) {
-              rm(".Random.seed", envir = globalenv())
-            }
-          } else {
-            assign(".Random.seed", old_seed, envir = globalenv())
-          }
-        }, add = TRUE)
-        set.seed(seed)
+        withr::with_seed(as.integer(seed), sort(sample.int(n_total, n_pilot)))
+      } else {
+        sort(sample.int(n_total, n_pilot))
       }
-      sort(sample.int(n_total, n_pilot))
     }
   )
 }
@@ -260,14 +235,12 @@ sp_summarize_pilot_trials <- function(trials) {
 #' @seealso [estimate_resources()], [slurm_autopilot()]
 #' @export
 #' @examples
-#' args <- lapply(1:20, function(i) list(n = 200, seed = i))
+#' args <- lapply(1:20, function(i) list(n = 200))
 #' pilot <- pilot_run(
-#'   fun = function(x) {
-#'     set.seed(x$seed)
-#'     mean(rnorm(x$n))
-#'   },
+#'   fun = function(x) mean(rnorm(x$n)),
 #'   args_list = args,
-#'   n_pilot = 2L
+#'   n_pilot = 2L,
+#'   seed = 42L
 #' )
 #' print(pilot)
 pilot_run <- function(
@@ -327,7 +300,6 @@ pilot_run <- function(
 
   for (k in seq_along(selected_idx)) {
     task_idx <- selected_idx[[k]]
-    task_seed <- if (!is.null(seed)) as.integer(seed + task_idx) else NULL
 
     if (progress) {
       cli::cli_inform("Running micro-pilot trial {k}/{length(selected_idx)} (task #{task_idx})...")
@@ -460,40 +432,32 @@ pilot_run <- function(
         suppressPackageStartupMessages(library(pkg, character.only = TRUE))
       }
       fn_local <- fun
-      if (length(globals) > 0L) {
-        parent_env <- environment(fn_local) %||% globalenv()
+      if (length(globals) > 0L && !is.primitive(fn_local)) {
+        parent_env <- environment(fn_local) %||% baseenv()
         environment(fn_local) <- list2env(globals, parent = parent_env)
-      }
-      if (!is.null(seed)) {
-        old_kind_in <- RNGkind()
-        has_seed_in <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
-        old_seed_in <- if (has_seed_in) get(".Random.seed", envir = globalenv(), inherits = FALSE) else NULL
-        stream_s <- slurmpilot_rng_stream(seed, chunk_id = task_idx, task_pos = 1L)
-        RNGkind("L'Ecuyer-CMRG")
-        assign(".Random.seed", stream_s, envir = globalenv())
       }
       base_rss <- sp_process_tree_rss_mb(Sys.getpid())
       pt0 <- proc.time()
-      status <- "OK"
-      err_msg <- NA_character_
-      res_val <- NULL
-      tryCatch(
-        {
-          res_val <- fn_local(args_list[[task_idx]])
-        },
-        error = function(e) {
-          status <<- "FAILED"
-          err_msg <<- conditionMessage(e)
-        }
-      )
-      if (!is.null(seed)) {
-        suppressWarnings(RNGkind(kind = old_kind_in[[1L]], normal.kind = old_kind_in[[2L]], sample.kind = old_kind_in[[3L]]))
-        if (has_seed_in) {
-          assign(".Random.seed", old_seed_in, envir = globalenv())
-        } else if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) {
-          rm(".Random.seed", envir = globalenv())
-        }
+      eval_local <- function() {
+        tryCatch(
+          list(status = "OK", error = NA_character_, value = fn_local(args_list[[task_idx]])),
+          error = function(e) {
+            list(status = "FAILED", error = conditionMessage(e), value = NULL)
+          }
+        )
       }
+      task_out <- if (!is.null(seed)) {
+        withr::with_seed(
+          sp_derive_int_seed(seed, task_idx),
+          eval_local(),
+          .rng_kind = "L'Ecuyer-CMRG"
+        )
+      } else {
+        eval_local()
+      }
+      status <- task_out$status
+      err_msg <- task_out$error
+      res_val <- task_out$value
       pt1 <- proc.time()
       post_rss <- sp_process_tree_rss_mb(Sys.getpid())
       exec_sec <- max(0, as.numeric((pt1 - pt0)[["elapsed"]]))
@@ -607,7 +571,9 @@ plot.slurmpilot_pilot <- function(x, engine = c("base", "ggplot2"), ...) {
   trials <- x$trials
 
   if (engine == "ggplot2") {
-    rlang::check_installed("ggplot2", reason = "to plot pilot profiles with ggplot2")
+    if (!requireNamespace("ggplot2", quietly = TRUE)) {
+      cli::cli_abort("Package {.pkg ggplot2} is required when {.code engine = 'ggplot2'}. Install it with {.code install.packages('ggplot2')}.")
+    }
     df_time <- tibble::tibble(
       trial = factor(paste0("#", trials$trial_id), levels = paste0("#", trials$trial_id)),
       panel = "Task Exec Time (s)",

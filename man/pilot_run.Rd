@@ -85,14 +85,12 @@ process-tree RSS (including native C++/Stan/BLAS allocations) feeds directly
 into \code{\link[=estimate_resources]{estimate_resources()}}.
 }
 \examples{
-args <- lapply(1:20, function(i) list(n = 200, seed = i))
+args <- lapply(1:20, function(i) list(n = 200))
 pilot <- pilot_run(
-  fun = function(x) {
-    set.seed(x$seed)
-    mean(rnorm(x$n))
-  },
+  fun = function(x) mean(rnorm(x$n)),
   args_list = args,
-  n_pilot = 2L
+  n_pilot = 2L,
+  seed = 42L
 )
 print(pilot)
 }

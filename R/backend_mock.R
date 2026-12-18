@@ -26,7 +26,7 @@ sp_merge_env <- function(overrides, scrub_secrets = TRUE) {
 #' OS RSS polling via `ps`, disk-based atomic chunk checkpoints, real or
 #' simulated `FAILED` / `OUT_OF_MEMORY` / `TIMEOUT` / `CANCELLED` states,
 #' surgical retry of failed chunks, cancellation, log inspection, and ordered
-#' result collection — enabling 100% offline development and testing on a laptop.
+#' result collection, enabling 100% offline development and testing on a laptop.
 #'
 #' @export
 #' @examples
@@ -74,6 +74,7 @@ MockSlurmBackend <- R6::R6Class(
     #' @param scrub_secrets Logical; strip ambient secret/credential environment
     #'   variables from spawned worker processes (explicit `job_spec$env_vars` are
     #'   always forwarded). Default `TRUE`.
+    #' @return Invisibly returns the initialized `MockSlurmBackend` object.
     initialize = function(
       root_dir = NULL,
       max_workers = 2L,
@@ -111,6 +112,7 @@ MockSlurmBackend <- R6::R6Class(
     #' @param oom_chunks Integer vector of chunk IDs to OOM-kill.
     #' @param timeout_chunks Integer vector of chunk IDs to timeout-kill.
     #' @param fail_once Logical; if `TRUE` (default), faults trigger only on attempt 1.
+    #' @return Invisibly returns `self`.
     set_fault_injection = function(
       fail_chunks = integer(),
       oom_chunks = integer(),
@@ -409,6 +411,7 @@ MockSlurmBackend <- R6::R6Class(
     },
 
     #' @description Print summary of the local mock backend.
+    #' @return Invisibly returns `self`.
     print = function() {
       n_jobs <- length(private$jobs)
       n_active <- private$count_active_workers()

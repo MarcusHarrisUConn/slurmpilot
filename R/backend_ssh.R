@@ -471,6 +471,7 @@ SlurmSshBackend <- R6::R6Class(
     #' @param ssh_retry_base_sec Base backoff delay in seconds. Default `0.5`.
     #' @param ssh_retry_max_sec Maximum backoff delay cap in seconds. Default `8.0`.
     #' @param command_runner Optional runner `function(cmd, args)` overriding `processx::run`.
+    #' @return Invisibly returns the initialized `SlurmSshBackend` object.
     initialize = function(
       host,
       user = NULL,
@@ -890,6 +891,7 @@ SlurmSshBackend <- R6::R6Class(
     },
 
     #' @description Print concise summary of the SSH/SLURM backend.
+    #' @return Invisibly returns `self`.
     print = function() {
       cli::cli_inform(
         "<{.cls SlurmSshBackend}> target={private$target()}, remote_dir={.path {self$remote_dir}}, dry_run={self$dry_run}"

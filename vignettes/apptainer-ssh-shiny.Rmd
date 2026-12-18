@@ -100,7 +100,7 @@ cat(sb$text)
 
 `SlurmSshBackend` communicates exclusively over non-interactive `ssh` and `scp`
 (`BatchMode=yes`, explicit `--` option delimiters, dangerous directive blocking,
-and bounded exponential backoff for transient network blips) — avoiding ZeroMQ
+and bounded exponential backoff for transient network blips), avoiding ZeroMQ
 firewall issues on university clusters.
 
 Use `dry_run = TRUE` to inspect staged files and exact SSH/SCP commands offline:
@@ -163,7 +163,7 @@ library(bslib)
 library(slurmpilot)
 
 ui <- page_fluid(
-  theme = bs_theme(version = 5, bootswatch = "flatly"),
+  theme = bs_theme(version = 5, preset = "flatly"),
   mod_hpc_submit_ui("submit", show_fault_toggle = TRUE),
   mod_hpc_monitor_ui("monitor")
 )

@@ -139,6 +139,9 @@ unlink(ssh$local_stage_dir, recursive = TRUE)
     }
     \if{html}{\out{</div>}}
   }
+  \subsection{Returns}{
+    Invisibly returns the initialized \code{SlurmSshBackend} object.
+  }
 }
 
 \if{html}{\out{<hr>}}
@@ -290,6 +293,9 @@ unlink(ssh$local_stage_dir, recursive = TRUE)
     \if{html}{\out{<div class="r">}}
     \preformatted{SlurmSshBackend$print()}
     \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    Invisibly returns \code{self}.
   }
 }
 

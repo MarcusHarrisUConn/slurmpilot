@@ -153,10 +153,10 @@ format_slurm_mem <- function(mem_mb) {
 
 #' Parse a SLURM Memory String to Megabytes
 #'
-#' Parses SLURM `MaxRSS`, `ReqMem`, or `--mem` values — including standard
-#' units (`"512K"`, `"2048M"`, `"4G"`, `"0.5T"`), IEC units (`"2GiB"`), and
-#' SLURM per-CPU / per-node `ReqMem` suffixes (`"100Mc"`, `"200Mn"`, `"4Gc"`)
-#' — into numeric megabytes (MiB).
+#' Parses SLURM `MaxRSS`, `ReqMem`, or `--mem` values (including standard
+#' units `"512K"`, `"2048M"`, `"4G"`, `"0.5T"`, IEC units `"2GiB"`, and
+#' SLURM per-CPU / per-node `ReqMem` suffixes `"100Mc"`, `"200Mn"`, `"4Gc"`)
+#' into numeric megabytes (MiB).
 #'
 #' @param x Character vector of SLURM memory strings.
 #'
@@ -548,6 +548,10 @@ sp_kill_and_reap <- function(proc, wait_ms = 1000L) {
   invisible(!isTRUE(tryCatch(proc$is_alive(), error = function(e) FALSE)))
 }
 
+sp_derive_int_seed <- function(seed, idx = 1L) {
+  as.integer(((as.numeric(seed) + as.numeric(idx) - 1) %% 2147483646) + 1)
+}
+
 #' Derive an Independent `L'Ecuyer-CMRG` Parallel RNG Stream
 #'
 #' Computes the deterministic 7-integer `L'Ecuyer-CMRG` `.Random.seed` vector
@@ -574,30 +578,22 @@ slurmpilot_rng_stream <- function(seed, chunk_id = 1L, task_pos = 1L) {
   checkmate::assert_int(chunk_id, lower = 1L)
   checkmate::assert_int(task_pos, lower = 1L)
 
-  old_kind <- RNGkind()
-  has_seed <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
-  old_seed <- if (has_seed) get(".Random.seed", envir = globalenv(), inherits = FALSE) else NULL
-  on.exit({
-    suppressWarnings(RNGkind(kind = old_kind[[1L]], normal.kind = old_kind[[2L]], sample.kind = old_kind[[3L]]))
-    if (has_seed) {
-      assign(".Random.seed", old_seed, envir = globalenv())
-    } else if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) {
-      rm(".Random.seed", envir = globalenv())
-    }
-  }, add = TRUE)
-
-  RNGkind("L'Ecuyer-CMRG")
-  set.seed(as.integer(seed))
-  s <- get(".Random.seed", envir = globalenv(), inherits = FALSE)
-  for (step in seq_len(as.integer(chunk_id))) {
-    s <- parallel::nextRNGStream(s)
-  }
-  if (task_pos > 1L) {
-    for (step in seq_len(as.integer(task_pos - 1L))) {
-      s <- parallel::nextRNGSubStream(s)
-    }
-  }
-  s
+  withr::with_seed(
+    as.integer(seed),
+    {
+      s <- get0(".Random.seed", inherits = TRUE)
+      for (step in seq_len(as.integer(chunk_id))) {
+        s <- parallel::nextRNGStream(s)
+      }
+      if (task_pos > 1L) {
+        for (step in seq_len(as.integer(task_pos - 1L))) {
+          s <- parallel::nextRNGSubStream(s)
+        }
+      }
+      s
+    },
+    .rng_kind = "L'Ecuyer-CMRG"
+  )
 }
 
 sp_normalize_slurm_state <- function(state) {

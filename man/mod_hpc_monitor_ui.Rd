@@ -21,11 +21,10 @@ multi-segment chunk progress bar, surgical retry / cancel / pause / collect
 controls, a per-chunk status table, and an interactive chunk log viewer.
 }
 \examples{
-if (requireNamespace("shiny", quietly = TRUE) &&
-    requireNamespace("bslib", quietly = TRUE)) {
-  ui <- mod_hpc_monitor_ui("hpc_mon")
-  inherits(ui, "shiny.tag")
-}
+\dontshow{if (requireNamespace("shiny", quietly = TRUE) && requireNamespace("bslib", quietly = TRUE) && requireNamespace("htmltools", quietly = TRUE)) withAutoprint(\{ # examplesIf}
+ui <- mod_hpc_monitor_ui("hpc_mon")
+inherits(ui, "shiny.tag")
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=mod_hpc_monitor_server]{mod_hpc_monitor_server()}}, \code{\link[=mod_hpc_submit_ui]{mod_hpc_submit_ui()}}
