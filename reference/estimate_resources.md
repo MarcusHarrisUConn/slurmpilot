@@ -168,14 +168,12 @@ CPU count \\c_0\\ with Amdahl parallel efficiency \\\eta\\):
 ## Examples
 
 ``` r
-args <- lapply(1:10, function(i) list(n = 200, seed = i))
+args <- lapply(1:10, function(i) list(n = 200))
 pilot <- pilot_run(
-  fun = function(x) {
-    set.seed(x$seed)
-    mean(rnorm(x$n))
-  },
+  fun = function(x) mean(rnorm(x$n)),
   args_list = args,
-  n_pilot = 2L
+  n_pilot = 2L,
+  seed = 42L
 )
 res <- estimate_resources(pilot, n_tasks = 500L, target_chunk_minutes = 5)
 print(res)
@@ -183,7 +181,7 @@ print(res)
 #> ── slurmpilot SLURM Resource Plan 
 #> • Workload: 500 tasks -> 1 array chunks (500 tasks/chunk)
 #> • SLURM flags: --array=1 --cpus-per-task=1 --mem=512M --time=00:05:00
-#> ℹ Predicted chunk walltime: 0.5s (expected 0.5s, startup overhead 98.9%)
-#> ℹ Predicted peak RSS: 140.9 MB -> requested 512M
+#> ℹ Predicted chunk walltime: 0.5s (expected 0.5s, startup overhead 99.1%)
+#> ℹ Predicted peak RSS: 139.3 MB -> requested 512M
 #> ℹ Estimated total compute: 0.00 CPU-hours
 ```

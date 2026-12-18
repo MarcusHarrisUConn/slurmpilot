@@ -80,24 +80,21 @@ A named list of reactives:
 ## Examples
 
 ``` r
-# \donttest{
-if (interactive() && requireNamespace("shiny", quietly = TRUE) &&
-    requireNamespace("bslib", quietly = TRUE)) {
-  ui <- bslib::page_fluid(
-    mod_hpc_submit_ui("sub"),
-    mod_hpc_monitor_ui("mon")
+if (FALSE) { # interactive() && requireNamespace("shiny", quietly = TRUE) && requireNamespace("bslib", quietly = TRUE) && requireNamespace("htmltools", quietly = TRUE)
+ui <- bslib::page_fluid(
+  mod_hpc_submit_ui("sub"),
+  mod_hpc_monitor_ui("mon")
+)
+server <- function(input, output, session) {
+  be <- mock_slurm_backend(max_workers = 2L)
+  sub <- mod_hpc_submit_server(
+    "sub",
+    backend = be,
+    fun = function(x) x^2,
+    args_builder = function(n) as.list(seq_len(n))
   )
-  server <- function(input, output, session) {
-    be <- mock_slurm_backend(max_workers = 2L)
-    sub <- mod_hpc_submit_server(
-      "sub",
-      backend = be,
-      fun = function(x) x^2,
-      args_builder = function(n) as.list(seq_len(n))
-    )
-    mod_hpc_monitor_server("mon", job = sub$job)
-  }
-  shiny::shinyApp(ui, server)
+  mod_hpc_monitor_server("mon", job = sub$job)
 }
-# }
+shiny::shinyApp(ui, server)
+}
 ```

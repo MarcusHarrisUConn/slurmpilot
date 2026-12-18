@@ -71,7 +71,7 @@ R6 object.
 ``` r
 backend <- mock_slurm_backend(max_workers = 2L)
 print(backend)
-#> <<MockSlurmBackend>> root=/tmp/Rtmp2lUrDq/slurmpilot_mock_1a39656d5944,
+#> <<MockSlurmBackend>> root=/tmp/RtmpolHp45/slurmpilot_mock_199c6c767e40,
 #> max_workers=2, jobs=0, active_workers=0
 unlink(backend$root_dir, recursive = TRUE)
 ```

@@ -179,7 +179,7 @@ cat(sb$text)
 `SlurmSshBackend` communicates exclusively over non-interactive `ssh`
 and `scp` (`BatchMode=yes`, explicit `--` option delimiters, dangerous
 directive blocking, and bounded exponential backoff for transient
-network blips) — avoiding ZeroMQ firewall issues on university clusters.
+network blips), avoiding ZeroMQ firewall issues on university clusters.
 
 Use `dry_run = TRUE` to inspect staged files and exact SSH/SCP commands
 offline:
@@ -209,10 +209,10 @@ dry_job <- slurm_submit(
 print(dry_job)
 #> 
 #> ── slurmpilot Job Handle
-#> • Job: dry_run_demo (id=slurm_20261128_231023_f022b56d, backend=slurm_ssh)
+#> • Job: dry_run_demo (id=slurm_20261218_164301_7d22ad69, backend=slurm_ssh)
 #> • Chunks: 2 (10 tasks, 2G, 00:15:00)
 #> • Workspace:
-#>   /tmp/Rtmp3oz6iD/sp_ssh_stage_205768c4ba14/slurm_20261128_231023_f022b56d
+#>   /tmp/RtmpyMevFa/sp_ssh_stage_1fb83df4fc9c/slurm_20261218_164301_7d22ad69
 names(dry_job$meta$dry_run_commands)
 #> [1] "mkdir"  "scp"    "sbatch"
 ```
@@ -266,7 +266,7 @@ library(bslib)
 library(slurmpilot)
 
 ui <- page_fluid(
-  theme = bs_theme(version = 5, bootswatch = "flatly"),
+  theme = bs_theme(version = 5, preset = "flatly"),
   mod_hpc_submit_ui("submit", show_fault_toggle = TRUE),
   mod_hpc_monitor_ui("monitor")
 )

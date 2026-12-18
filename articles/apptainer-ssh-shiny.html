@@ -262,7 +262,7 @@ cleanly with <code><a href="../reference/format_slurm_array_indices.html">format
 non-interactive <code>ssh</code> and <code>scp</code>
 (<code>BatchMode=yes</code>, explicit <code>--</code> option delimiters,
 dangerous directive blocking, and bounded exponential backoff for
-transient network blips) — avoiding ZeroMQ firewall issues on university
+transient network blips), avoiding ZeroMQ firewall issues on university
 clusters.</p>
 <p>Use <code>dry_run = TRUE</code> to inspect staged files and exact
 SSH/SCP commands offline:</p>
@@ -290,10 +290,10 @@ SSH/SCP commands offline:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">dry_job</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── slurmpilot Job Handle</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Job: dry_run_demo (id=slurm_20261128_231023_f022b56d, backend=slurm_ssh)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Job: dry_run_demo (id=slurm_20261218_164301_7d22ad69, backend=slurm_ssh)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Chunks: 2 (10 tasks, 2G, 00:15:00)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Workspace:</span></span>
-<span><span class="co">#&gt;   <span style="color: #0000BB;">/tmp/Rtmp3oz6iD/sp_ssh_stage_205768c4ba14/slurm_20261128_231023_f022b56d</span></span></span>
+<span><span class="co">#&gt;   <span style="color: #0000BB;">/tmp/RtmpyMevFa/sp_ssh_stage_1fb83df4fc9c/slurm_20261218_164301_7d22ad69</span></span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">dry_job</span><span class="op">$</span><span class="va">meta</span><span class="op">$</span><span class="va">dry_run_commands</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "mkdir"  "scp"    "sbatch"</span></span></code></pre></div>
 <p><code>slurmpilot</code> also exports hardened SLURM output parsers
@@ -343,7 +343,7 @@ keeping the Shiny UI responsive at all times:</p>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/MarcusHarrisUConn/slurmpilot" class="external-link">slurmpilot</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rstudio.github.io/bslib/reference/page.html" class="external-link">page_fluid</a></span><span class="op">(</span></span>
-<span>  theme <span class="op">=</span> <span class="fu"><a href="https://rstudio.github.io/bslib/reference/bs_theme.html" class="external-link">bs_theme</a></span><span class="op">(</span>version <span class="op">=</span> <span class="fl">5</span>, bootswatch <span class="op">=</span> <span class="st">"flatly"</span><span class="op">)</span>,</span>
+<span>  theme <span class="op">=</span> <span class="fu"><a href="https://rstudio.github.io/bslib/reference/bs_theme.html" class="external-link">bs_theme</a></span><span class="op">(</span>version <span class="op">=</span> <span class="fl">5</span>, preset <span class="op">=</span> <span class="st">"flatly"</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="../reference/mod_hpc_submit_ui.html">mod_hpc_submit_ui</a></span><span class="op">(</span><span class="st">"submit"</span>, show_fault_toggle <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="../reference/mod_hpc_monitor_ui.html">mod_hpc_monitor_ui</a></span><span class="op">(</span><span class="st">"monitor"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>

@@ -231,6 +231,10 @@ Create a new `SlurmSshBackend`.
   Optional runner `function(cmd, args)` overriding
   [`processx::run`](http://processx.r-lib.org/reference/run.md).
 
+#### Returns
+
+Invisibly returns the initialized `SlurmSshBackend` object.
+
 ------------------------------------------------------------------------
 
 ### `SlurmSshBackend$submit()`
@@ -394,6 +398,10 @@ Print concise summary of the SSH/SLURM backend.
 #### Usage
 
     SlurmSshBackend$print()
+
+#### Returns
+
+Invisibly returns `self`.
 
 ------------------------------------------------------------------------
 

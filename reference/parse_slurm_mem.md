@@ -1,9 +1,9 @@
 # Parse a SLURM Memory String to Megabytes
 
-Parses SLURM `MaxRSS`, `ReqMem`, or `--mem` values — including standard
-units (`"512K"`, `"2048M"`, `"4G"`, `"0.5T"`), IEC units (`"2GiB"`), and
-SLURM per-CPU / per-node `ReqMem` suffixes (`"100Mc"`, `"200Mn"`,
-`"4Gc"`) — into numeric megabytes (MiB).
+Parses SLURM `MaxRSS`, `ReqMem`, or `--mem` values (including standard
+units `"512K"`, `"2048M"`, `"4G"`, `"0.5T"`, IEC units `"2GiB"`, and
+SLURM per-CPU / per-node `ReqMem` suffixes `"100Mc"`, `"200Mn"`,
+`"4Gc"`) into numeric megabytes (MiB).
 
 ## Usage
 

@@ -6,7 +6,7 @@ generated `worker.R` script in isolated background R processes via
 (`max_workers`). Supports live OS RSS polling via `ps`, disk-based
 atomic chunk checkpoints, real or simulated `FAILED` / `OUT_OF_MEMORY` /
 `TIMEOUT` / `CANCELLED` states, surgical retry of failed chunks,
-cancellation, log inspection, and ordered result collection — enabling
+cancellation, log inspection, and ordered result collection, enabling
 100% offline development and testing on a laptop.
 
 ## Super class
@@ -150,6 +150,10 @@ Create a new `MockSlurmBackend`.
   spawned worker processes (explicit `job_spec$env_vars` are always
   forwarded). Default `TRUE`.
 
+#### Returns
+
+Invisibly returns the initialized `MockSlurmBackend` object.
+
 ------------------------------------------------------------------------
 
 ### `MockSlurmBackend$set_fault_injection()`
@@ -182,6 +186,10 @@ Update default fault injection rules for future submissions.
 - `fail_once`:
 
   Logical; if `TRUE` (default), faults trigger only on attempt 1.
+
+#### Returns
+
+Invisibly returns `self`.
 
 ------------------------------------------------------------------------
 
@@ -359,6 +367,10 @@ Print summary of the local mock backend.
 
     MockSlurmBackend$print()
 
+#### Returns
+
+Invisibly returns `self`.
+
 ------------------------------------------------------------------------
 
 ### `MockSlurmBackend$clone()`
@@ -380,7 +392,7 @@ The objects of this class are cloneable with this method.
 ``` r
 be <- MockSlurmBackend$new(max_workers = 2L)
 print(be)
-#> <<MockSlurmBackend>> root=/tmp/Rtmp2lUrDq/slurmpilot_mock_1a397ab99a7d,
+#> <<MockSlurmBackend>> root=/tmp/RtmpolHp45/slurmpilot_mock_199c1f373eca,
 #> max_workers=2, jobs=0, active_workers=0
 unlink(be$root_dir, recursive = TRUE)
 ```

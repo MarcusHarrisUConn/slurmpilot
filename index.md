@@ -1,8 +1,7 @@
 # slurmpilot
 
-> **Auto-profiling ‘SLURM’ cluster orchestration, ‘Apptainer’ packaging,
-> and non-blocking ‘Shiny’ compute offloading for compute-heavy R
-> workflows.**
+> **Auto-profiling SLURM cluster orchestration, Apptainer packaging, and
+> non-blocking Shiny compute offloading for compute-heavy R workflows.**
 
 `slurmpilot` eliminates manual SLURM scripting, blind `--mem`/`--time`
 guessing, fragile container builds, correlated parallel RNG streams, and
@@ -62,7 +61,10 @@ bootstraps).
 
 ``` r
 
-# Install development version from GitHub
+# Install from CRAN (once published)
+install.packages("slurmpilot")
+
+# Or install the development version from GitHub
 # install.packages("remotes")
 remotes::install_github("MarcusHarrisUConn/slurmpilot")
 ```
@@ -96,8 +98,8 @@ status <- slurm_wait(job, progress = TRUE)
 results <- slurm_collect(job, simplify = TRUE)
 ```
 
-Or run the entire pipeline—including automatic adaptive retries on
-OOM/timeout chunks—in a single call:
+Or run the entire pipeline (including automatic adaptive retries on
+OOM/timeout chunks) in a single call:
 
 ``` r
 
@@ -120,7 +122,9 @@ run <- slurm_autopilot(
 - [`vignette("apptainer-ssh-shiny", package = "slurmpilot")`](https://marcusharrisphd.com/slurmpilot/articles/apptainer-ssh-shiny.md)
 - [`vignette("troubleshooting-and-retries", package = "slurmpilot")`](https://marcusharrisphd.com/slurmpilot/articles/troubleshooting-and-retries.md)
 - [`vignette("pipelines-and-efficiency", package = "slurmpilot")`](https://marcusharrisphd.com/slurmpilot/articles/pipelines-and-efficiency.md)
-- Architecture & security audit: see `ARCHITECTURE.md` and `SECURITY.md`
+- Architecture & security audit: see
+  [Architecture](https://marcusharrisphd.com/slurmpilot/ARCHITECTURE.html)
+  and [Security](https://marcusharrisphd.com/slurmpilot/SECURITY.html)
 
 ## Quantitative Research Suite
 

@@ -70,10 +70,7 @@ A `bslib` card UI element.
 ## Examples
 
 ``` r
-if (requireNamespace("shiny", quietly = TRUE) &&
-    requireNamespace("bslib", quietly = TRUE)) {
-  ui <- mod_hpc_submit_ui("hpc_sub", default_n_tasks = 12L)
-  inherits(ui, "shiny.tag")
-}
+ui <- mod_hpc_submit_ui("hpc_sub", default_n_tasks = 12L)
+inherits(ui, "shiny.tag")
 #> [1] TRUE
 ```

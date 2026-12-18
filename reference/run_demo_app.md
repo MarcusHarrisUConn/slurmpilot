@@ -50,21 +50,16 @@ of [`shiny::runApp()`](https://rdrr.io/pkg/shiny/man/runApp.html) when
 ## Examples
 
 ``` r
-if (requireNamespace("shiny", quietly = TRUE) &&
-    requireNamespace("bslib", quietly = TRUE)) {
-  app <- run_demo_app(launch = FALSE)
-  inherits(app, "shiny.appobj")
-}
+app <- run_demo_app(launch = FALSE)
 #> Loading required package: shiny
 #> 
 #> Attaching package: ‘bslib’
 #> The following object is masked from ‘package:utils’:
 #> 
 #>     page
+inherits(app, "shiny.appobj")
 #> [1] TRUE
-# \donttest{
 if (interactive()) {
   run_demo_app()
 }
-# }
 ```

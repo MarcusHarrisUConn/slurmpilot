@@ -123,20 +123,18 @@ An S3 object of class `"slurmpilot_pilot"` with elements:
 ## Examples
 
 ``` r
-args <- lapply(1:20, function(i) list(n = 200, seed = i))
+args <- lapply(1:20, function(i) list(n = 200))
 pilot <- pilot_run(
-  fun = function(x) {
-    set.seed(x$seed)
-    mean(rnorm(x$n))
-  },
+  fun = function(x) mean(rnorm(x$n)),
   args_list = args,
-  n_pilot = 2L
+  n_pilot = 2L,
+  seed = 42L
 )
 print(pilot)
 #> 
 #> ── slurmpilot Micro-Pilot Profile 
 #> • Trials: 2/2 succeeded (isolated=TRUE, cpus=1)
 #> • Task exec time: median 0.000s, p90 0.000s, max 0.000s
-#> • Worker startup: median 0.438s
-#> • Memory (RSS): baseline 97.0 MB, peak max 97.2 MB, net max 0.2 MB
+#> • Worker startup: median 0.531s
+#> • Memory (RSS): baseline 95.4 MB, peak max 95.6 MB, net max 0.2 MB
 ```

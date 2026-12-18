@@ -34,10 +34,7 @@ A `bslib` card UI element.
 ## Examples
 
 ``` r
-if (requireNamespace("shiny", quietly = TRUE) &&
-    requireNamespace("bslib", quietly = TRUE)) {
-  ui <- mod_hpc_monitor_ui("hpc_mon")
-  inherits(ui, "shiny.tag")
-}
+ui <- mod_hpc_monitor_ui("hpc_mon")
+inherits(ui, "shiny.tag")
 #> [1] TRUE
 ```

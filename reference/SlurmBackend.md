@@ -50,6 +50,10 @@ Initialize the backend.
 
     SlurmBackend$new()
 
+#### Returns
+
+Invisibly returns the initialized `SlurmBackend` object.
+
 ------------------------------------------------------------------------
 
 ### `SlurmBackend$submit()`
@@ -250,6 +254,10 @@ Clean up local staging files for a job.
 
   A `slurmpilot_job` handle.
 
+#### Returns
+
+Invisibly returns `TRUE`.
+
 ------------------------------------------------------------------------
 
 ### `SlurmBackend$print()`
@@ -259,6 +267,10 @@ Print a concise summary of the backend.
 #### Usage
 
     SlurmBackend$print()
+
+#### Returns
+
+Invisibly returns `self`.
 
 ------------------------------------------------------------------------
 

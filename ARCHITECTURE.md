@@ -195,9 +195,9 @@ Given $`N`$ total tasks (`n_tasks`) and successful pilot measurements:
 ### 3.1 Toolchain & Dependency Scanning (`scan_project_env()`)
 
 Scans three complementary sources in a project directory: 1. `renv.lock`
-(JSON) — pins R version, package versions, and repositories. 2.
-`DESCRIPTION` (DCF) — extracts `Depends`, `Imports`, and optionally
-`Suggests`. 3. Project `.R`, `.Rmd`, and `.qmd` source files — parses
+(JSON): pins R version, package versions, and repositories. 2.
+`DESCRIPTION` (DCF): extracts `Depends`, `Imports`, and optionally
+`Suggests`. 3. Project `.R`, `.Rmd`, and `.qmd` source files: parses
 [`library()`](https://rdrr.io/r/base/library.html),
 [`require()`](https://rdrr.io/r/base/library.html),
 [`requireNamespace()`](https://rdrr.io/r/base/ns-load.html), and

@@ -5,13 +5,13 @@ throttled by a configurable concurrency queue (max_workers). Supports live
 OS RSS polling via ps, disk-based atomic chunk checkpoints, real or
 simulated FAILED / OUT_OF_MEMORY / TIMEOUT / CANCELLED states,
 surgical retry of failed chunks, cancellation, log inspection, and ordered
-result collection — enabling 100% offline development and testing on a laptop."><meta property="og:description" content="Full-featured local SLURM array simulator that executes the exact generated
+result collection, enabling 100% offline development and testing on a laptop."><meta property="og:description" content="Full-featured local SLURM array simulator that executes the exact generated
 worker.R script in isolated background R processes via processx,
 throttled by a configurable concurrency queue (max_workers). Supports live
 OS RSS polling via ps, disk-based atomic chunk checkpoints, real or
 simulated FAILED / OUT_OF_MEMORY / TIMEOUT / CANCELLED states,
 surgical retry of failed chunks, cancellation, log inspection, and ordered
-result collection — enabling 100% offline development and testing on a laptop."><meta property="og:image" content="https://marcusharrisphd.com/slurmpilot/logo.png"></head><body>
+result collection, enabling 100% offline development and testing on a laptop."><meta property="og:image" content="https://marcusharrisphd.com/slurmpilot/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -64,7 +64,7 @@ throttled by a configurable concurrency queue (<code>max_workers</code>). Suppor
 OS RSS polling via <code>ps</code>, disk-based atomic chunk checkpoints, real or
 simulated <code>FAILED</code> / <code>OUT_OF_MEMORY</code> / <code>TIMEOUT</code> / <code>CANCELLED</code> states,
 surgical retry of failed chunks, cancellation, log inspection, and ordered
-result collection — enabling 100% offline development and testing on a laptop.</p>
+result collection, enabling 100% offline development and testing on a laptop.</p>
     </div>
 
 
@@ -181,6 +181,9 @@ always forwarded). Default <code>TRUE</code>.</p></dd>
 
 
 </dl><p></p></div>
+</div><p></p><div class="section">
+<h4 id="returns">Returns<a class="anchor" aria-label="anchor" href="#returns"></a></h4>
+<p>Invisibly returns the initialized <code>MockSlurmBackend</code> object.</p>
 </div>
 
 </div>
@@ -211,6 +214,9 @@ always forwarded). Default <code>TRUE</code>.</p></dd>
 
 
 </dl><p></p></div>
+</div><p></p><div class="section">
+<h4 id="returns-1">Returns<a class="anchor" aria-label="anchor" href="#returns-1"></a></h4>
+<p>Invisibly returns <code>self</code>.</p>
 </div>
 
 </div>
@@ -234,7 +240,7 @@ always forwarded). Default <code>TRUE</code>.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns">Returns<a class="anchor" aria-label="anchor" href="#returns"></a></h4>
+<h4 id="returns-2">Returns<a class="anchor" aria-label="anchor" href="#returns-2"></a></h4>
 <p>A <code>slurmpilot_job</code> handle.</p>
 </div>
 
@@ -253,7 +259,7 @@ always forwarded). Default <code>TRUE</code>.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-1">Returns<a class="anchor" aria-label="anchor" href="#returns-1"></a></h4>
+<h4 id="returns-3">Returns<a class="anchor" aria-label="anchor" href="#returns-3"></a></h4>
 <p>A <code>slurmpilot_status</code> object.</p>
 </div>
 
@@ -278,7 +284,7 @@ always forwarded). Default <code>TRUE</code>.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-2">Returns<a class="anchor" aria-label="anchor" href="#returns-2"></a></h4>
+<h4 id="returns-4">Returns<a class="anchor" aria-label="anchor" href="#returns-4"></a></h4>
 <p>Updated <code>slurmpilot_job</code> handle.</p>
 </div>
 
@@ -300,7 +306,7 @@ always forwarded). Default <code>TRUE</code>.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-3">Returns<a class="anchor" aria-label="anchor" href="#returns-3"></a></h4>
+<h4 id="returns-5">Returns<a class="anchor" aria-label="anchor" href="#returns-5"></a></h4>
 <p>Updated <code>slurmpilot_status</code> invisibly.</p>
 </div>
 
@@ -322,7 +328,7 @@ always forwarded). Default <code>TRUE</code>.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-4">Returns<a class="anchor" aria-label="anchor" href="#returns-4"></a></h4>
+<h4 id="returns-6">Returns<a class="anchor" aria-label="anchor" href="#returns-6"></a></h4>
 <p>Named list of <code>list(stdout = ..., stderr = ...)</code> entries.</p>
 </div>
 
@@ -347,7 +353,7 @@ always forwarded). Default <code>TRUE</code>.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-5">Returns<a class="anchor" aria-label="anchor" href="#returns-5"></a></h4>
+<h4 id="returns-7">Returns<a class="anchor" aria-label="anchor" href="#returns-7"></a></h4>
 <p>Ordered list (or simplified vector/tibble) of task results.</p>
 </div>
 
@@ -359,7 +365,7 @@ always forwarded). Default <code>TRUE</code>.</p></dd>
 <h4 id="usage-8">Usage<a class="anchor" aria-label="anchor" href="#usage-8"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">MockSlurmBackend</span><span class="op">$</span><span class="fu">shutdown</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-6">Returns<a class="anchor" aria-label="anchor" href="#returns-6"></a></h4>
+<h4 id="returns-8">Returns<a class="anchor" aria-label="anchor" href="#returns-8"></a></h4>
 <p>Integer count of reaped worker processes (invisibly).</p>
 </div>
 
@@ -370,6 +376,9 @@ always forwarded). Default <code>TRUE</code>.</p></dd>
 <p>Print summary of the local mock backend.</p><div class="section">
 <h4 id="usage-9">Usage<a class="anchor" aria-label="anchor" href="#usage-9"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">MockSlurmBackend</span><span class="op">$</span><span class="fu">print</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><p></p></div>
+</div><p></p><div class="section">
+<h4 id="returns-9">Returns<a class="anchor" aria-label="anchor" href="#returns-9"></a></h4>
+<p>Invisibly returns <code>self</code>.</p>
 </div>
 
 </div>
@@ -397,7 +406,7 @@ always forwarded). Default <code>TRUE</code>.</p></dd>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">be</span> <span class="op">&lt;-</span> <span class="va">MockSlurmBackend</span><span class="op">$</span><span class="fu">new</span><span class="op">(</span>max_workers <span class="op">=</span> <span class="fl">2L</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">be</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> &lt;<span style="color: #0000BB;">&lt;MockSlurmBackend&gt;</span>&gt; root=<span style="color: #0000BB;">/tmp/Rtmp2lUrDq/slurmpilot_mock_1a397ab99a7d</span>,</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> &lt;<span style="color: #0000BB;">&lt;MockSlurmBackend&gt;</span>&gt; root=<span style="color: #0000BB;">/tmp/RtmpolHp45/slurmpilot_mock_199c1f373eca</span>,</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> max_workers=2, jobs=0, active_workers=0</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">be</span><span class="op">$</span><span class="va">root_dir</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 </code></pre></div>
