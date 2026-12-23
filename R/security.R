@@ -27,6 +27,42 @@ sp_assert_safe_slurm_token <- function(x, arg = "value") {
   invisible(x)
 }
 
+sp_assert_safe_slurm_gres <- function(x, arg = "gres") {
+  checkmate::assert_string(x, min.chars = 1L)
+  sp_assert_no_control_chars(x, arg = arg)
+  if (startsWith(x, "-") || grepl("[[:space:]]", x) || sp_has_shell_metachars(x)) {
+    cli::cli_abort("Unsafe characters or whitespace in SLURM {.arg {arg}}: {.val {x}}.")
+  }
+  pat <- "^[A-Za-z][A-Za-z0-9_.-]{0,31}(:[A-Za-z0-9_.-]{1,32}){0,2}(,[A-Za-z][A-Za-z0-9_.-]{0,31}(:[A-Za-z0-9_.-]{1,32}){0,2})*$"
+  if (!grepl(pat, x, perl = TRUE)) {
+    cli::cli_abort(
+      "Invalid SLURM {.arg {arg}} specification (expected e.g. 'gpu:1' or 'gpu:a100:1'): {.val {x}}."
+    )
+  }
+  invisible(x)
+}
+
+sp_parse_gres_gpu_count <- function(gres) {
+  if (is.null(gres) || !is.character(gres) || length(gres) == 0L || is.na(gres[[1L]]) || !nzchar(gres[[1L]])) {
+    return(0L)
+  }
+  items <- strsplit(gres[[1L]], ",", fixed = TRUE)[[1L]]
+  total <- 0L
+  for (it in items) {
+    parts <- strsplit(trimws(it), ":", fixed = TRUE)[[1L]]
+    if (length(parts) >= 1L && tolower(parts[[1L]]) == "gpu") {
+      if (length(parts) == 1L) {
+        total <- total + 1L
+      } else {
+        last_tok <- parts[[length(parts)]]
+        cnt <- suppressWarnings(as.integer(last_tok))
+        total <- total + if (!is.na(cnt) && cnt >= 0L) cnt else 1L
+      }
+    }
+  }
+  as.integer(total)
+}
+
 sp_assert_safe_mail_type <- function(x, arg = "mail_type") {
   checkmate::assert_string(x, min.chars = 1L)
   sp_assert_no_control_chars(x, arg = arg)

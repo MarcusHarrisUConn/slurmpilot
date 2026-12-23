@@ -1,6 +1,6 @@
 Package: slurmpilot
 Title: Auto-Profiling 'SLURM' Cluster Orchestration and 'shiny' Offload
-Version: 0.6.0
+Version: 0.7.0
 Authors@R:
     person(
         given = "Marcus",
@@ -22,14 +22,16 @@ Description: Eliminates manual 'SLURM' scripting, blind memory and walltime
     connections to 'SLURM' or local parallel mock 'SLURM' execution with
     atomic cryptographic checksum checkpoints, independent parallel
     random-number streams following L'Ecuyer, Simard, Chen, and Kelton (2002)
-    <doi:10.1287/opre.50.6.1073.358>, adaptive surgical retries, and
-    post-mortem efficiency auditing. Provides non-blocking 'bslib' and 'shiny'
-    telemetry modules for interactive dashboards.
+    <doi:10.1287/opre.50.6.1073.358>, adaptive surgical retries, cluster
+    hardware profiles with cost and carbon estimation, and post-mortem
+    efficiency auditing. Provides non-blocking 'bslib' and 'shiny' telemetry
+    modules for interactive dashboards.
 License: MIT + file LICENSE
 URL: https://github.com/MarcusHarrisUConn/slurmpilot,
     https://marcusharrisphd.com/slurmpilot/
 BugReports: https://github.com/MarcusHarrisUConn/slurmpilot/issues
 Encoding: UTF-8
+LazyData: true
 Language: en-US
 Roxygen: list(markdown = TRUE)
 Config/testthat/edition: 3

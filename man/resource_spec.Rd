@@ -14,6 +14,9 @@ resource_spec(
   account = NULL,
   qos = NULL,
   max_concurrent = NULL,
+  gpus_per_task = 0L,
+  gres = NULL,
+  profile = NULL,
   strategy = c("contiguous", "round_robin", "lpt"),
   task_weights = NULL
 )
@@ -39,6 +42,18 @@ Default \code{15}.}
 
 \item{max_concurrent}{Optional positive integer array concurrency cap.}
 
+\item{gpus_per_task}{Non-negative integer GPUs requested per array task.
+Default \code{0L} (or inherited from \code{profile} when \code{profile} specifies GPU
+\code{gres}).}
+
+\item{gres}{Optional explicit SLURM \code{--gres} resource request (e.g.
+\code{"gpu:a100:1"}). Validated against shell/option injection.}
+
+\item{profile}{Optional \code{\link[=cluster_profile]{cluster_profile()}} object or built-in profile name
+(e.g. \code{"generic_cpu"}, \code{"gpu_a100"}, \code{"gpu_h100"}, \code{"high_mem"},
+\code{"short_dev"}). Supplies default \code{partition} and \code{gres} and enforces
+cluster ceilings.}
+
 \item{strategy}{Chunk assignment strategy: \code{"contiguous"} (default),
 \code{"round_robin"}, or \code{"lpt"}.}
 
@@ -56,7 +71,10 @@ micro-pilot run).
 \examples{
 spec <- resource_spec(n_tasks = 100, chunk_size = 10, mem_mb = 2048, time_minutes = 30)
 as_slurm_flags(spec)
+gpu_spec <- resource_spec(n_tasks = 8, chunk_size = 2, mem_mb = 8192, profile = "gpu_a100")
+as_slurm_flags(gpu_spec)
 }
 \seealso{
-\code{\link[=estimate_resources]{estimate_resources()}}, \code{\link[=plan_chunks]{plan_chunks()}}, \code{\link[=as_slurm_flags]{as_slurm_flags()}}
+\code{\link[=estimate_resources]{estimate_resources()}}, \code{\link[=plan_chunks]{plan_chunks()}}, \code{\link[=as_slurm_flags]{as_slurm_flags()}},
+\code{\link[=cluster_profile]{cluster_profile()}}, \code{\link[=slurm_cost_estimate]{slurm_cost_estimate()}}
 }

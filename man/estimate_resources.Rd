@@ -23,6 +23,9 @@ estimate_resources(
   account = NULL,
   qos = NULL,
   max_concurrent = NULL,
+  gpus_per_task = 0L,
+  gres = NULL,
+  profile = NULL,
   strategy = c("contiguous", "round_robin", "lpt"),
   task_weights = NULL
 )
@@ -75,6 +78,18 @@ Default \code{0.85}.}
 \item{max_concurrent}{Optional positive integer array concurrency cap
 (\verb{--array=1-M\%max_concurrent}).}
 
+\item{gpus_per_task}{Non-negative integer GPUs requested per array task.
+Default \code{0L} (or inherited from \code{profile} when \code{profile} specifies GPU
+\code{gres}).}
+
+\item{gres}{Optional explicit SLURM \code{--gres} resource request (e.g.
+\code{"gpu:a100:1"}). Validated against shell/option injection.}
+
+\item{profile}{Optional \code{\link[=cluster_profile]{cluster_profile()}} object or built-in profile name
+(e.g. \code{"generic_cpu"}, \code{"gpu_a100"}, \code{"gpu_h100"}, \code{"high_mem"},
+\code{"short_dev"}). Supplies default \code{partition}, \code{max_array_size}, and \code{gres},
+and enforces cluster resource ceilings.}
+
 \item{strategy}{Chunk assignment strategy: \code{"contiguous"} (default),
 \code{"round_robin"}, or \code{"lpt"} (Longest Processing Time first load balancing
 for heterogeneous task workloads).}
@@ -125,5 +140,6 @@ res <- estimate_resources(pilot, n_tasks = 500L, target_chunk_minutes = 5)
 print(res)
 }
 \seealso{
-\code{\link[=pilot_run]{pilot_run()}}, \code{\link[=resource_spec]{resource_spec()}}, \code{\link[=plan_chunks]{plan_chunks()}}, \code{\link[=as_slurm_flags]{as_slurm_flags()}}
+\code{\link[=pilot_run]{pilot_run()}}, \code{\link[=resource_spec]{resource_spec()}}, \code{\link[=plan_chunks]{plan_chunks()}}, \code{\link[=as_slurm_flags]{as_slurm_flags()}},
+\code{\link[=cluster_profile]{cluster_profile()}}, \code{\link[=slurm_cost_estimate]{slurm_cost_estimate()}}
 }

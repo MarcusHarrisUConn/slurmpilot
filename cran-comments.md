@@ -24,12 +24,14 @@ field in CRAN format.
 
 ## Submission Notes
 
-- Release `0.6.0` of `slurmpilot` provides non-blocking demo application
-  construction (`run_demo_app(launch = FALSE)`), automated PDF Reference Manual
-  and Field Guide publishing in the `pkgdown` workflow, scoped RNG isolation via
-  `withr` with zero `.GlobalEnv` mutations, explicit `requireNamespace()` guards
-  for all `Suggests` packages, and optimized on-demand polling and `bslib`
-  theming across the Shiny modules and demo studio.
+- Release `0.7.0` of `slurmpilot` adds built-in cluster hardware profiles and
+  GPU/GRES resource planning (`cluster_profile()`, `list_cluster_profiles()`),
+  compute cost and carbon estimation (`slurm_cost_estimate()`), topological DAG
+  visualization (`plot.slurmpilot_pipeline()`), shell DAG orchestrator emission
+  (`emit_pipeline_submit_script()`), zero-dependency `targets` / `crew.cluster`
+  handoff (`as_targets_resources()`), a compact bundled telemetry dataset
+  (`hpc_pilot_example`), and a fourth interactive `"DAG Pipeline & Efficiency"` tab
+  in the bundled `bslib`/Shiny demo studio.
 - Line coverage verified via `covr::package_coverage()` exceeds 93%.
 - All examples, tests, and vignettes strictly respect `<= 2` worker processes,
   write exclusively to `tempdir()` with full cleanup, and leave global state

@@ -466,6 +466,7 @@ render_sbatch_script <- function(
   if (!is.null(resources$partition)) sp_assert_safe_slurm_token(resources$partition, arg = "resources$partition")
   if (!is.null(resources$account)) sp_assert_safe_slurm_token(resources$account, arg = "resources$account")
   if (!is.null(resources$qos)) sp_assert_safe_slurm_token(resources$qos, arg = "resources$qos")
+  if (!is.null(resources$gres)) sp_assert_safe_slurm_gres(resources$gres, arg = "resources$gres")
 
   safe_name <- sp_sanitize_name(job_name)
   flags <- as_slurm_flags(resources, array_indices = array_indices)

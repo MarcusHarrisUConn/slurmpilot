@@ -10,6 +10,8 @@ CmdStan
 DAGs
 DSEM
 Fenton
+GPUs
+GRES
 GiB
 Globals
 HPC
@@ -32,6 +34,7 @@ Mortem
 NFS
 OOM
 OpenMP
+Orchestrator
 PII
 PPI
 Parsers
@@ -87,6 +90,7 @@ misparsing
 mortem
 natively
 opre
+orchestrators
 oversubscription
 parsers
 pkgdown
@@ -110,5 +114,6 @@ unexpanded
 unlists
 unparseable
 untrusted
+wallclock
 walltime
 workspaces

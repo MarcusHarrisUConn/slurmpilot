@@ -689,3 +689,535 @@ print.slurmpilot_pipeline_status <- function(x, ...) {
   ))
   invisible(x)
 }
+
+sp_pipeline_layout <- function(pipeline, stage_states = NULL) {
+  ord <- pipeline$order
+  lvls <- as.integer(pipeline$levels[ord])
+  uniq_lvls <- sort(unique(lvls))
+  nodes <- vector("list", length(ord))
+
+  for (i in seq_along(ord)) {
+    nm <- ord[[i]]
+    st <- pipeline$stages[[nm]]
+    lvl <- lvls[[i]]
+    siblings <- ord[lvls == lvl]
+    pos_in_lvl <- match(nm, siblings)
+    n_sib <- length(siblings)
+    y_val <- if (n_sib == 1L) 0 else seq(1, -1, length.out = n_sib)[[pos_in_lvl]]
+
+    task_lbl <- if (!is.null(st$args_list)) {
+      sprintf("%d task%s", length(st$args_list), if (length(st$args_list) == 1L) "" else "s")
+    } else if (!is.null(st$args_from_upstream)) {
+      "dynamic"
+    } else {
+      "fan-in"
+    }
+    state_val <- if (!is.null(stage_states) && nm %in% names(stage_states)) {
+      as.character(stage_states[[nm]])
+    } else {
+      "PLANNED"
+    }
+
+    nodes[[i]] <- tibble::tibble(
+      stage = nm,
+      level = lvl,
+      x = as.numeric(lvl),
+      y = as.numeric(y_val),
+      task_label = task_lbl,
+      state = state_val
+    )
+  }
+  nodes_df <- do.call(rbind, nodes)
+
+  edges_df <- pipeline$edges
+  if (nrow(edges_df) > 0L) {
+    idx_from <- match(edges_df$from, nodes_df$stage)
+    idx_to <- match(edges_df$to, nodes_df$stage)
+    edges_df$x_from <- nodes_df$x[idx_from]
+    edges_df$y_from <- nodes_df$y[idx_from]
+    edges_df$x_to <- nodes_df$x[idx_to]
+    edges_df$y_to <- nodes_df$y[idx_to]
+  } else {
+    edges_df$x_from <- numeric(0L)
+    edges_df$y_from <- numeric(0L)
+    edges_df$x_to <- numeric(0L)
+    edges_df$y_to <- numeric(0L)
+  }
+
+  list(nodes = nodes_df, edges = edges_df, max_level = max(uniq_lvls))
+}
+
+sp_stage_state_palette <- function(dark = FALSE) {
+  if (isTRUE(dark)) {
+    c(
+      PLANNED = "#14b8a6",
+      PENDING = "#64748b",
+      RUNNING = "#38bdf8",
+      COMPLETED = "#10b981",
+      PARTIAL_FAILURE = "#f59e0b",
+      FAILED = "#fb7185",
+      OUT_OF_MEMORY = "#fb7185",
+      TIMEOUT = "#fb7185",
+      CANCELLED = "#94a3b8",
+      SKIPPED = "#fbbf24"
+    )
+  } else {
+    c(
+      PLANNED = "#0d9488",
+      PENDING = "#64748b",
+      RUNNING = "#0ea5e9",
+      COMPLETED = "#10b981",
+      PARTIAL_FAILURE = "#f59e0b",
+      FAILED = "#f43f5e",
+      OUT_OF_MEMORY = "#f43f5e",
+      TIMEOUT = "#f43f5e",
+      CANCELLED = "#64748b",
+      SKIPPED = "#d97706"
+    )
+  }
+}
+
+#' Plot a Topological Stage-Dependency DAG for a `slurmpilot` Pipeline
+#'
+#' Visualizes the topological stage layout and dependency edges of a
+#' [slurm_pipeline()] object using base R graphics (default) or optional
+#' `ggplot2`. Supports adaptive Light/Dark color palettes and optional live
+#' per-stage execution states (`stage_states`).
+#'
+#' @param x A `slurmpilot_pipeline` object returned by [slurm_pipeline()].
+#' @param engine Rendering engine: `"base"` (default, zero extra dependencies)
+#'   or `"ggplot2"` (requires suggested `ggplot2`).
+#' @param dark Logical; if `TRUE`, uses a dark-mode canvas and high-contrast
+#'   foreground palette. Default `FALSE`.
+#' @param stage_states Optional named character vector mapping stage names to
+#'   execution states (e.g. `"PENDING"`, `"RUNNING"`, `"COMPLETED"`, `"FAILED"`,
+#'   `"SKIPPED"`).
+#' @param ... Additional arguments (currently unused).
+#'
+#' @return Invisibly returns `x` when `engine = "base"`, or a `ggplot` object
+#'   when `engine = "ggplot2"`.
+#' @seealso [slurm_pipeline()], [emit_pipeline_submit_script()]
+#' @export
+#' @examples
+#' s1 <- slurm_stage("simulate", fun = function(x) x^2, args_list = as.list(1:4))
+#' s2 <- slurm_stage("summarize", fun = function(up) mean(up$simulate), depends_on = "simulate")
+#' s3 <- slurm_stage("report", fun = function(up) up$summarize, depends_on = "summarize")
+#' pipe <- slurm_pipeline(s1, s2, s3, name = "three_stage_dag")
+#' plot(pipe)
+plot.slurmpilot_pipeline <- function(
+  x,
+  engine = c("base", "ggplot2"),
+  dark = FALSE,
+  stage_states = NULL,
+  ...
+) {
+  checkmate::assert_class(x, "slurmpilot_pipeline")
+  engine <- match.arg(engine)
+  checkmate::assert_flag(dark)
+
+  lay <- sp_pipeline_layout(x, stage_states = stage_states)
+  nodes <- lay$nodes
+  edges <- lay$edges
+  pal <- sp_stage_state_palette(dark = dark)
+  node_cols <- unname(pal[nodes$state])
+  node_cols[is.na(node_cols)] <- pal[["PLANNED"]]
+  nodes$fill <- node_cols
+  nodes$label <- ifelse(
+    nodes$state == "PLANNED",
+    paste0(nodes$stage, "\n(", nodes$task_label, ")"),
+    paste0(nodes$stage, "\n[", nodes$state, "]")
+  )
+
+  bg_col <- if (isTRUE(dark)) "#141e33" else "#ffffff"
+  fg_col <- if (isTRUE(dark)) "#e2e8f0" else "#0f172a"
+  edge_col <- if (isTRUE(dark)) "#94a3b8" else "#475569"
+  sub_col <- if (isTRUE(dark)) "#cbd5e1" else "#475569"
+
+  if (engine == "ggplot2") {
+    rlang::check_installed("ggplot2", reason = "for engine = 'ggplot2' in plot.slurmpilot_pipeline()")
+    pad_x <- max(0.65, 0.28 * (lay$max_level + 1))
+    p <- ggplot2::ggplot()
+    if (nrow(edges) > 0L) {
+      p <- p + ggplot2::geom_segment(
+        data = edges,
+        ggplot2::aes(
+          x = .data$x_from + 0.24,
+          y = .data$y_from,
+          xend = .data$x_to - 0.24,
+          yend = .data$y_to
+        ),
+        color = edge_col,
+        linewidth = 0.9,
+        arrow = ggplot2::arrow(length = ggplot2::unit(0.18, "inches"), type = "closed")
+      )
+    }
+    p <- p +
+      ggplot2::geom_label(
+        data = nodes,
+        ggplot2::aes(x = .data$x, y = .data$y, label = .data$label),
+        fill = nodes$fill,
+        color = "#ffffff",
+        fontface = "bold",
+        size = 3.6,
+        label.padding = ggplot2::unit(0.45, "lines")
+      ) +
+      ggplot2::coord_cartesian(
+        xlim = c(-pad_x, lay$max_level + pad_x),
+        ylim = c(min(nodes$y) - 0.85, max(nodes$y) + 0.85)
+      ) +
+      ggplot2::labs(
+        title = sprintf("SLURM Pipeline DAG: %s", x$name),
+        subtitle = sprintf("%d stage(s) | %d dependency edge(s)", nrow(nodes), nrow(edges))
+      ) +
+      ggplot2::theme_void() +
+      ggplot2::theme(
+        plot.background = ggplot2::element_rect(fill = bg_col, color = NA),
+        panel.background = ggplot2::element_rect(fill = bg_col, color = NA),
+        plot.title = ggplot2::element_text(color = fg_col, face = "bold", size = 13, margin = ggplot2::margin(8, 8, 2, 8)),
+        plot.subtitle = ggplot2::element_text(color = sub_col, size = 10, margin = ggplot2::margin(0, 8, 8, 8))
+      )
+    return(p)
+  }
+
+  op <- graphics::par(
+    mar = c(1.2, 1.0, 3.0, 1.0),
+    bg = bg_col,
+    fg = fg_col,
+    col.main = fg_col
+  )
+  on.exit(graphics::par(op), add = TRUE)
+
+  x_span <- max(1, lay$max_level)
+  box_hw <- min(0.30, 0.26 * (x_span / max(1, lay$max_level)))
+  box_hh <- 0.28
+  xlim <- c(-0.55, lay$max_level + 0.55)
+  y_min <- min(nodes$y)
+  y_max <- max(nodes$y)
+  ylim <- c(y_min - 0.75, y_max + 0.75)
+
+  graphics::plot.new()
+  graphics::plot.window(xlim = xlim, ylim = ylim)
+  graphics::title(
+    main = sprintf("SLURM Pipeline DAG: %s", x$name),
+    cex.main = 1.15,
+    font.main = 2
+  )
+  graphics::mtext(
+    sprintf("%d stage(s) | %d dependency edge(s)", nrow(nodes), nrow(edges)),
+    side = 3, line = 0.25, cex = 0.88, col = sub_col
+  )
+
+  if (nrow(edges) > 0L) {
+    for (i in seq_len(nrow(edges))) {
+      x0 <- edges$x_from[[i]] + box_hw
+      y0 <- edges$y_from[[i]]
+      x1 <- edges$x_to[[i]] - box_hw - 0.02
+      y1 <- edges$y_to[[i]]
+      graphics::arrows(
+        x0 = x0, y0 = y0, x1 = x1, y1 = y1,
+        col = edge_col, lwd = 2.0, length = 0.11, angle = 22
+      )
+      mx <- (x0 + x1) / 2
+      my <- (y0 + y1) / 2 + 0.10
+      graphics::text(mx, my, labels = edges$type[[i]], cex = 0.72, col = sub_col, font = 3)
+    }
+  }
+
+  border_col <- if (isTRUE(dark)) "#f8fafc" else "#0f172a"
+  for (i in seq_len(nrow(nodes))) {
+    cx <- nodes$x[[i]]
+    cy <- nodes$y[[i]]
+    graphics::rect(
+      xleft = cx - box_hw, ybottom = cy - box_hh,
+      xright = cx + box_hw, ytop = cy + box_hh,
+      col = nodes$fill[[i]], border = border_col, lwd = 1.4
+    )
+    graphics::text(
+      x = cx, y = cy,
+      labels = nodes$label[[i]],
+      col = "#ffffff", cex = 0.86, font = 2
+    )
+  }
+
+  invisible(x)
+}
+
+#' Emit an Executable Shell Orchestrator (`submit_pipeline.sh`) for a SLURM DAG
+#'
+#' Generates a standalone, shell-hardened `bash` submission script
+#' (`set -euo pipefail`, `sbatch --parsable`, `--dependency=afterok:${STAGE_ID}`,
+#' strict POSIX quoting) that submits every stage of a [slurm_pipeline()] in
+#' topological order on a university or institutional SLURM cluster.
+#'
+#' @param pipeline A `slurmpilot_pipeline` object returned by
+#'   [slurm_pipeline()].
+#' @param work_dir Cluster base directory containing per-stage subdirectories
+#'   (e.g. `"/scratch/user/study_dag"` or `"~/slurmpilot_jobs/study_dag"`).
+#' @param path Optional file path to write the executable `submit_pipeline.sh`
+#'   script (written atomically with `0700` permissions).
+#' @param script_name Relative `.sbatch` filename inside each stage directory.
+#'   Default `"submit.sbatch"`.
+#'
+#' @return An S3 object of class `"slurmpilot_pipeline_script"` containing
+#'   `script` (character vector of lines), `text` (single string), `path`,
+#'   `pipeline_name`, and `stages`.
+#' @seealso [slurm_pipeline()], [render_sbatch_script()],
+#'   [plot.slurmpilot_pipeline()]
+#' @export
+#' @examples
+#' s1 <- slurm_stage("simulate", fun = function(x) x^2, args_list = as.list(1:4))
+#' s2 <- slurm_stage("aggregate", fun = function(up) sum(up$simulate), depends_on = "simulate")
+#' pipe <- slurm_pipeline(s1, s2, name = "study_dag")
+#' sh <- emit_pipeline_submit_script(pipe, work_dir = "/scratch/user/study_dag")
+#' cat(sh$text)
+emit_pipeline_submit_script <- function(
+  pipeline,
+  work_dir,
+  path = NULL,
+  script_name = "submit.sbatch"
+) {
+  checkmate::assert_class(pipeline, "slurmpilot_pipeline")
+  sp_assert_safe_path(work_dir, arg = "work_dir", allow_tilde = TRUE, allow_relative = FALSE)
+  sp_assert_safe_relpath(script_name, arg = "script_name")
+  if (!is.null(path)) {
+    checkmate::assert_string(path, min.chars = 1L)
+    sp_assert_no_control_chars(path, arg = "path")
+  }
+
+  # Deterministic, collision-free POSIX uppercase shell identifiers per stage
+  var_map <- stats::setNames(character(length(pipeline$order)), pipeline$order)
+  used_vars <- character(0L)
+  for (i in seq_along(pipeline$order)) {
+    nm <- pipeline$order[[i]]
+    base_v <- paste0("STAGE_ID_", gsub("[^A-Za-z0-9]", "_", toupper(nm)))
+    cand_v <- base_v
+    if (cand_v %in% used_vars) {
+      cand_v <- paste0(base_v, "_", i)
+    }
+    var_map[[nm]] <- cand_v
+    used_vars <- c(used_vars, cand_v)
+  }
+
+  lines <- c(
+    "#!/usr/bin/env bash",
+    sprintf("# Auto-generated by slurmpilot: SLURM DAG orchestrator (%s)", pipeline$name),
+    sprintf("# Stages (%d): %s", length(pipeline$order), paste(pipeline$order, collapse = " -> ")),
+    "",
+    "set -euo pipefail",
+    "",
+    paste0("ROOT_DIR=", sp_sh_quote_path(work_dir)),
+    paste0("SBATCH_FILE=", sp_sh_quote(script_name)),
+    ""
+  )
+
+  for (nm in pipeline$order) {
+    st <- pipeline$stages[[nm]]
+    var_nm <- var_map[[nm]]
+    lines <- c(
+      lines,
+      sprintf("# Stage: %s", nm),
+      paste0("STAGE_SUBDIR=", sp_sh_quote(nm)),
+      "STAGE_DIR=\"${ROOT_DIR}/${STAGE_SUBDIR}\"",
+      "STAGE_SCRIPT=\"${STAGE_DIR}/${SBATCH_FILE}\""
+    )
+    if (length(st$depends_on) > 0L) {
+      up_refs <- paste(sprintf("${%s}", var_map[st$depends_on]), collapse = ":")
+      dep_expr <- sprintf("%s:%s", st$dependency_type, up_refs)
+      lines <- c(
+        lines,
+        sprintf("DEP_SPEC=\"%s\"", dep_expr),
+        sprintf("%s=$(sbatch --parsable --dependency=\"${DEP_SPEC}\" \"${STAGE_SCRIPT}\" | cut -d';' -f1)", var_nm)
+      )
+    } else {
+      lines <- c(
+        lines,
+        sprintf("%s=$(sbatch --parsable \"${STAGE_SCRIPT}\" | cut -d';' -f1)", var_nm)
+      )
+    }
+    lines <- c(
+      lines,
+      sprintf("echo \"[slurmpilot] Submitted stage '%s' -> SLURM job ${%s}\"", nm, var_nm),
+      ""
+    )
+  }
+
+  summary_pairs <- paste(sprintf("%s=${%s}", pipeline$order, var_map[pipeline$order]), collapse = " ")
+  lines <- c(
+    lines,
+    sprintf("echo \"[slurmpilot] Pipeline '%s' submitted: %s\"", pipeline$name, summary_pairs)
+  )
+
+  if (!is.null(path)) {
+    sp_write_lines_atomic(lines, path)
+    try(Sys.chmod(path, mode = "0700"), silent = TRUE)
+  }
+
+  structure(
+    list(
+      script = lines,
+      text = paste(lines, collapse = "\n"),
+      path = path,
+      pipeline_name = pipeline$name,
+      stages = pipeline$order,
+      stage_vars = var_map
+    ),
+    class = "slurmpilot_pipeline_script"
+  )
+}
+
+#' @export
+as.character.slurmpilot_pipeline_script <- function(x, ...) {
+  x$text
+}
+
+#' @export
+print.slurmpilot_pipeline_script <- function(x, ...) {
+  cli::cli_h3("slurmpilot Pipeline Shell Orchestrator ({x$pipeline_name})")
+  cli::cli_bullets(c(
+    "*" = "Stages ({length(x$stages)}): {paste(x$stages, collapse = ' -> ')}",
+    "*" = "Lines: {length(x$script)}"
+  ))
+  if (!is.null(x$path)) {
+    cli::cli_bullets(c("v" = "Written to: {.path {x$path}}"))
+  }
+  invisible(x)
+}
+
+#' Export a `slurmpilot` Resource Plan for `targets` and `crew.cluster`
+#'
+#' Translates a validated [resource_spec()] or [estimate_resources()] object
+#' (and optional [cluster_profile()]) into a structured list ready for
+#' `crew.cluster::crew_controller_slurm()` and `targets::tar_option_set()`,
+#' with zero hard dependency on `targets` or `crew.cluster`.
+#'
+#' @param resources A `slurmpilot_resources` object.
+#' @param profile Optional [cluster_profile()] object or built-in profile name
+#'   used to supply default partition/GRES settings and enforce cluster limits.
+#' @param controller_name Safe identifier for the `crew` controller name.
+#'   Default `"slurm"`.
+#' @param workers Optional positive integer worker ceiling for the `crew`
+#'   controller. Defaults to `resources$n_chunks`.
+#' @param seconds_idle Positive numeric idle timeout in seconds before SLURM
+#'   workers shut down automatically. Default `120`.
+#'
+#' @return An S3 list of class `"slurmpilot_targets_resources"` containing:
+#'   - `controller_args`: named list of arguments for
+#'     `crew.cluster::crew_controller_slurm()`.
+#'   - `tar_resources`: named list for `targets::tar_target(..., resources = ...)`.
+#'   - `slurm_flags`: canonical SLURM CLI flags from [as_slurm_flags()].
+#'   - `profile`: resolved profile name (or `NULL`).
+#'   - `snippet`: ready-to-paste `_targets.R` setup code.
+#' @seealso [estimate_resources()], [resource_spec()], [cluster_profile()]
+#' @export
+#' @examples
+#' res <- resource_spec(
+#'   n_tasks = 40L, chunk_size = 10L, mem_mb = 4096,
+#'   time_minutes = 30, profile = "gpu_a100"
+#' )
+#' tr <- as_targets_resources(res)
+#' print(tr)
+#' tr$controller_args
+as_targets_resources <- function(
+  resources,
+  profile = NULL,
+  controller_name = "slurm",
+  workers = NULL,
+  seconds_idle = 120
+) {
+  checkmate::assert_class(resources, "slurmpilot_resources")
+  prof <- sp_resolve_cluster_profile(profile)
+  sp_assert_safe_id(controller_name, arg = "controller_name")
+  if (is.null(workers)) {
+    workers <- resources$max_concurrent %||% resources$n_chunks
+  }
+  checkmate::assert_int(workers, lower = 1L)
+  checkmate::assert_number(seconds_idle, lower = 1, finite = TRUE)
+
+  if (!is.null(prof)) {
+    sp_validate_against_profile(resources, prof)
+  }
+
+  eff_partition <- resources$partition %||% if (!is.null(prof)) prof$partition else NULL
+  eff_gres <- resources$gres %||% if (!is.null(prof)) prof$gres else NULL
+  if (!is.null(eff_partition)) sp_assert_safe_slurm_token(eff_partition, arg = "partition")
+  if (!is.null(eff_gres)) sp_assert_safe_slurm_gres(eff_gres, arg = "gres")
+  if (!is.null(resources$account)) sp_assert_safe_slurm_token(resources$account, arg = "account")
+  if (!is.null(resources$qos)) sp_assert_safe_slurm_token(resources$qos, arg = "qos")
+
+  script_lines <- character(0L)
+  if (!is.null(eff_gres)) {
+    script_lines <- c(script_lines, paste0("#SBATCH --gres=", eff_gres))
+  }
+  if (!is.null(resources$account)) {
+    script_lines <- c(script_lines, paste0("#SBATCH --account=", resources$account))
+  }
+  if (!is.null(resources$qos)) {
+    script_lines <- c(script_lines, paste0("#SBATCH --qos=", resources$qos))
+  }
+
+  mem_gb <- round(resources$mem_mb / 1024, 3)
+  time_min <- as.integer(ceiling(resources$time_sec / 60))
+
+  ctrl_args <- list(
+    name = controller_name,
+    workers = as.integer(workers),
+    seconds_idle = as.numeric(seconds_idle),
+    slurm_cpus_per_task = as.integer(resources$cpus_per_task),
+    slurm_memory_gigabytes_required = mem_gb,
+    slurm_time_minutes = time_min,
+    slurm_log_output = "logs/crew_%A_%a.out",
+    slurm_log_error = "logs/crew_%A_%a.err"
+  )
+  if (!is.null(eff_partition)) {
+    ctrl_args$slurm_partition <- eff_partition
+  }
+  if (length(script_lines) > 0L) {
+    ctrl_args$script_lines <- script_lines
+  }
+
+  part_snippet <- if (!is.null(eff_partition)) {
+    sprintf(",\n  slurm_partition = \"%s\"", eff_partition)
+  } else {
+    ""
+  }
+  lines_snippet <- if (length(script_lines) > 0L) {
+    sprintf(",\n  script_lines = c(%s)", paste(sprintf("\"%s\"", script_lines), collapse = ", "))
+  } else {
+    ""
+  }
+  snippet <- paste0(
+    "# _targets.R handoff generated by slurmpilot::as_targets_resources()\n",
+    "controller <- crew.cluster::crew_controller_slurm(\n",
+    sprintf("  name = \"%s\",\n", controller_name),
+    sprintf("  workers = %dL,\n", as.integer(workers)),
+    sprintf("  seconds_idle = %g,\n", as.numeric(seconds_idle)),
+    sprintf("  slurm_cpus_per_task = %dL,\n", as.integer(resources$cpus_per_task)),
+    sprintf("  slurm_memory_gigabytes_required = %g,\n", mem_gb),
+    sprintf("  slurm_time_minutes = %dL%s%s\n", time_min, part_snippet, lines_snippet),
+    ")\n",
+    "targets::tar_option_set(controller = controller)\n"
+  )
+
+  structure(
+    list(
+      controller_args = ctrl_args,
+      tar_resources = list(crew = list(controller = controller_name)),
+      slurm_flags = as_slurm_flags(resources),
+      profile = if (!is.null(prof)) prof$name else resources$profile,
+      snippet = snippet
+    ),
+    class = c("slurmpilot_targets_resources", "list")
+  )
+}
+
+#' @export
+print.slurmpilot_targets_resources <- function(x, ...) {
+  ca <- x$controller_args
+  cli::cli_h3("slurmpilot targets / crew.cluster SLURM Handoff")
+  cli::cli_bullets(c(
+    "*" = "Controller: {.val {ca$name}} | Workers: {ca$workers} | Idle timeout: {ca$seconds_idle}s",
+    "*" = "Per-worker allocation: {ca$slurm_cpus_per_task} CPU(s), {ca$slurm_memory_gigabytes_required} GB RAM, {ca$slurm_time_minutes} min{if (!is.null(ca$slurm_partition)) paste0(' (partition: ', ca$slurm_partition, ')') else ''}",
+    "*" = "SLURM flags: {paste(x$slurm_flags, collapse = ' ')}"
+  ))
+  invisible(x)
+}

@@ -51,6 +51,15 @@
 #' @param qos Optional SLURM `--qos` name.
 #' @param max_concurrent Optional positive integer array concurrency cap
 #'   (`--array=1-M%max_concurrent`).
+#' @param gpus_per_task Non-negative integer GPUs requested per array task.
+#'   Default `0L` (or inherited from `profile` when `profile` specifies GPU
+#'   `gres`).
+#' @param gres Optional explicit SLURM `--gres` resource request (e.g.
+#'   `"gpu:a100:1"`). Validated against shell/option injection.
+#' @param profile Optional [cluster_profile()] object or built-in profile name
+#'   (e.g. `"generic_cpu"`, `"gpu_a100"`, `"gpu_h100"`, `"high_mem"`,
+#'   `"short_dev"`). Supplies default `partition`, `max_array_size`, and `gres`,
+#'   and enforces cluster resource ceilings.
 #' @param strategy Chunk assignment strategy: `"contiguous"` (default),
 #'   `"round_robin"`, or `"lpt"` (Longest Processing Time first load balancing
 #'   for heterogeneous task workloads).
@@ -64,7 +73,8 @@
 #'   chunking, SLURM resource values, formatted flags (`slurm_flags`),
 #'   partition table (`chunks`), and diagnostic scaling estimates (`estimates`).
 #'
-#' @seealso [pilot_run()], [resource_spec()], [plan_chunks()], [as_slurm_flags()]
+#' @seealso [pilot_run()], [resource_spec()], [plan_chunks()], [as_slurm_flags()],
+#'   [cluster_profile()], [slurm_cost_estimate()]
 #' @export
 #' @examples
 #' args <- lapply(1:10, function(i) list(n = 200))
@@ -95,9 +105,16 @@ estimate_resources <- function(
   account = NULL,
   qos = NULL,
   max_concurrent = NULL,
+  gpus_per_task = 0L,
+  gres = NULL,
+  profile = NULL,
   strategy = c("contiguous", "round_robin", "lpt"),
   task_weights = NULL
 ) {
+  prof <- sp_resolve_cluster_profile(profile)
+  if (!is.null(prof) && missing(max_array_size)) {
+    max_array_size <- prof$max_array_size
+  }
   checkmate::assert_class(pilot, "slurmpilot_pilot")
   checkmate::assert_int(n_tasks, lower = 1L)
   checkmate::assert_number(target_chunk_minutes, lower = 0.01, finite = TRUE)
@@ -302,6 +319,9 @@ estimate_resources <- function(
     account = account,
     qos = qos,
     max_concurrent = max_concurrent,
+    gpus_per_task = gpus_per_task,
+    gres = gres,
+    profile = prof,
     strategy = strategy,
     task_weights = eff_weights,
     precomputed_chunks = preview_chunks
@@ -362,17 +382,29 @@ estimate_resources <- function(
 #' @param account Optional SLURM `--account`.
 #' @param qos Optional SLURM `--qos`.
 #' @param max_concurrent Optional positive integer array concurrency cap.
+#' @param gpus_per_task Non-negative integer GPUs requested per array task.
+#'   Default `0L` (or inherited from `profile` when `profile` specifies GPU
+#'   `gres`).
+#' @param gres Optional explicit SLURM `--gres` resource request (e.g.
+#'   `"gpu:a100:1"`). Validated against shell/option injection.
+#' @param profile Optional [cluster_profile()] object or built-in profile name
+#'   (e.g. `"generic_cpu"`, `"gpu_a100"`, `"gpu_h100"`, `"high_mem"`,
+#'   `"short_dev"`). Supplies default `partition` and `gres` and enforces
+#'   cluster ceilings.
 #' @param strategy Chunk assignment strategy: `"contiguous"` (default),
 #'   `"round_robin"`, or `"lpt"`.
 #' @param task_weights Optional positive numeric vector of length `n_tasks`
 #'   required when `strategy = "lpt"`.
 #'
 #' @return An S3 object of class `"slurmpilot_resources"`.
-#' @seealso [estimate_resources()], [plan_chunks()], [as_slurm_flags()]
+#' @seealso [estimate_resources()], [plan_chunks()], [as_slurm_flags()],
+#'   [cluster_profile()], [slurm_cost_estimate()]
 #' @export
 #' @examples
 #' spec <- resource_spec(n_tasks = 100, chunk_size = 10, mem_mb = 2048, time_minutes = 30)
 #' as_slurm_flags(spec)
+#' gpu_spec <- resource_spec(n_tasks = 8, chunk_size = 2, mem_mb = 8192, profile = "gpu_a100")
+#' as_slurm_flags(gpu_spec)
 resource_spec <- function(
   n_tasks,
   chunk_size = 1L,
@@ -383,6 +415,9 @@ resource_spec <- function(
   account = NULL,
   qos = NULL,
   max_concurrent = NULL,
+  gpus_per_task = 0L,
+  gres = NULL,
+  profile = NULL,
   strategy = c("contiguous", "round_robin", "lpt"),
   task_weights = NULL
 ) {
@@ -396,6 +431,9 @@ resource_spec <- function(
     account = account,
     qos = qos,
     max_concurrent = max_concurrent,
+    gpus_per_task = gpus_per_task,
+    gres = gres,
+    profile = profile,
     strategy = strategy,
     task_weights = task_weights,
     precomputed_chunks = NULL
@@ -412,20 +450,44 @@ sp_build_resource_spec <- function(
   account = NULL,
   qos = NULL,
   max_concurrent = NULL,
+  gpus_per_task = 0L,
+  gres = NULL,
+  profile = NULL,
   strategy = c("contiguous", "round_robin", "lpt"),
   task_weights = NULL,
   precomputed_chunks = NULL
 ) {
+  prof <- sp_resolve_cluster_profile(profile)
   checkmate::assert_int(n_tasks, lower = 1L)
   checkmate::assert_int(chunk_size, lower = 1L)
   checkmate::assert_number(mem_mb, lower = 16, finite = TRUE)
   checkmate::assert_number(time_minutes, lower = 1 / 60, finite = TRUE)
   checkmate::assert_int(cpus_per_task, lower = 1L)
+  checkmate::assert_int(gpus_per_task, lower = 0L)
+  if (is.null(partition) && !is.null(prof)) {
+    partition <- prof$partition
+  }
   if (!is.null(partition)) sp_assert_safe_slurm_token(partition, arg = "partition")
   if (!is.null(account)) sp_assert_safe_slurm_token(account, arg = "account")
   if (!is.null(qos)) sp_assert_safe_slurm_token(qos, arg = "qos")
   if (!is.null(max_concurrent)) checkmate::assert_int(max_concurrent, lower = 1L)
+  if (!is.null(gres)) sp_assert_safe_slurm_gres(gres, arg = "gres")
   strategy <- match.arg(strategy)
+
+  if (!is.null(gres)) {
+    eff_gres <- gres
+    eff_gpus <- if (gpus_per_task > 0L) as.integer(gpus_per_task) else sp_parse_gres_gpu_count(gres)
+  } else if (gpus_per_task > 0L) {
+    eff_gpus <- as.integer(gpus_per_task)
+    eff_gres <- sp_build_gres_with_gpu_count(if (!is.null(prof)) prof$gres else NULL, eff_gpus)
+  } else if (!is.null(prof) && !is.null(prof$gres)) {
+    eff_gres <- prof$gres
+    eff_gpus <- sp_parse_gres_gpu_count(prof$gres)
+  } else {
+    eff_gres <- NULL
+    eff_gpus <- 0L
+  }
+  if (!is.null(eff_gres)) sp_assert_safe_slurm_gres(eff_gres, arg = "gres")
 
   chunk_size <- min(as.integer(chunk_size), as.integer(n_tasks))
   chunks <- if (!is.null(precomputed_chunks)) {
@@ -452,6 +514,9 @@ sp_build_resource_spec <- function(
       time_sec = time_sec,
       time_slurm = time_slurm,
       cpus_per_task = as.integer(cpus_per_task),
+      gpus_per_task = as.integer(eff_gpus),
+      gres = eff_gres,
+      profile = if (!is.null(prof)) prof$name else NULL,
       array_spec = array_spec,
       partition = partition,
       account = account,
@@ -463,6 +528,9 @@ sp_build_resource_spec <- function(
     ),
     class = "slurmpilot_resources"
   )
+  if (!is.null(prof)) {
+    sp_validate_against_profile(obj, prof)
+  }
   obj$slurm_flags <- as_slurm_flags(obj)
   obj
 }
@@ -519,9 +587,12 @@ scale_resources <- function(
     account = resources$account,
     qos = resources$qos,
     max_concurrent = resources$max_concurrent,
+    gpus_per_task = resources$gpus_per_task %||% 0L,
+    gres = resources$gres,
     strategy = resources$strategy %||% "contiguous",
     precomputed_chunks = resources$chunks
   )
+  updated$profile <- resources$profile
   updated$estimates <- resources$estimates
   updated$assumptions <- resources$assumptions
   updated
@@ -570,6 +641,9 @@ as_slurm_flags.slurmpilot_resources <- function(x, array_indices = NULL, ...) {
   }
   if (!is.null(x$qos)) {
     flags <- c(flags, paste0("--qos=", x$qos))
+  }
+  if (!is.null(x$gres) && nzchar(x$gres)) {
+    flags <- c(flags, paste0("--gres=", x$gres))
   }
   flags
 }
