@@ -282,26 +282,23 @@ ui <- page_navbar(
           ),
           uiOutput("dag_status_note")
         ),
-        layout_column_wrap(
-          width = 1 / 2,
+        card(
           fill = FALSE,
-          card(
-            fill = FALSE,
-            full_screen = TRUE,
-            card_header("Topological DAG Execution Graph"),
-            card_body(
-              fillable = FALSE,
-              plotOutput("dag_plot", height = "310px")
-            )
-          ),
-          card(
-            fill = FALSE,
-            full_screen = TRUE,
-            card_header("Efficiency Audit & Cost / Carbon Estimate"),
-            card_body(
-              fillable = FALSE,
-              uiOutput("efficiency_cost_panel")
-            )
+          full_screen = TRUE,
+          class = "mb-3",
+          card_header("Topological DAG Execution Graph"),
+          card_body(
+            fillable = FALSE,
+            plotOutput("dag_plot", height = "240px")
+          )
+        ),
+        card(
+          fill = FALSE,
+          full_screen = TRUE,
+          card_header("Efficiency Audit & Cost / Carbon Estimate"),
+          card_body(
+            fillable = FALSE,
+            uiOutput("efficiency_cost_panel")
           )
         )
       )
@@ -617,29 +614,29 @@ server <- function(input, output, session) {
     tagList(
       div(class = "small fw-semibold text-primary mb-2", info$source),
       layout_column_wrap(
-        width = 1 / 2,
+        width = 1 / 4,
         fill = FALSE,
         value_box(
           title = span(style = "white-space: nowrap;", "Memory Util."),
-          value = span(style = "font-size: 1.35rem; white-space: nowrap;", mem_util_str),
+          value = span(style = "font-size: 1.25rem; white-space: nowrap;", mem_util_str),
           theme = "primary",
           fill = FALSE
         ),
         value_box(
           title = span(style = "white-space: nowrap;", "Time Slack"),
-          value = span(style = "font-size: 1.35rem; white-space: nowrap;", slack_str),
+          value = span(style = "font-size: 1.25rem; white-space: nowrap;", slack_str),
           theme = "warning",
           fill = FALSE
         ),
         value_box(
           title = span(style = "white-space: nowrap;", "Est. Cost"),
-          value = span(style = "font-size: 1.35rem; white-space: nowrap;", sprintf("$%.2f", cost$estimated_usd)),
+          value = span(style = "font-size: 1.25rem; white-space: nowrap;", sprintf("$%.2f", cost$estimated_usd)),
           theme = "secondary",
           fill = FALSE
         ),
         value_box(
           title = span(style = "white-space: nowrap;", "Est. Carbon"),
-          value = span(style = "font-size: 1.35rem; white-space: nowrap;", sprintf("%.1f g CO2e", cost$co2e_grams)),
+          value = span(style = "font-size: 1.25rem; white-space: nowrap;", sprintf("%.1f g CO2e", cost$co2e_grams)),
           theme = "success",
           fill = FALSE
         )
