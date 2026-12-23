@@ -887,10 +887,9 @@ plot.slurmpilot_pipeline <- function(
   )
   on.exit(graphics::par(op), add = TRUE)
 
-  x_span <- max(1, lay$max_level)
-  box_hw <- min(0.30, 0.26 * (x_span / max(1, lay$max_level)))
+  box_hw <- 0.36
   box_hh <- 0.28
-  xlim <- c(-0.55, lay$max_level + 0.55)
+  xlim <- c(-0.62, lay$max_level + 0.62)
   y_min <- min(nodes$y)
   y_max <- max(nodes$y)
   ylim <- c(y_min - 0.75, y_max + 0.75)
@@ -899,27 +898,27 @@ plot.slurmpilot_pipeline <- function(
   graphics::plot.window(xlim = xlim, ylim = ylim)
   graphics::title(
     main = sprintf("SLURM Pipeline DAG: %s", x$name),
-    cex.main = 1.15,
+    cex.main = 1.12,
     font.main = 2
   )
   graphics::mtext(
     sprintf("%d stage(s) | %d dependency edge(s)", nrow(nodes), nrow(edges)),
-    side = 3, line = 0.25, cex = 0.88, col = sub_col
+    side = 3, line = 0.25, cex = 0.86, col = sub_col
   )
 
   if (nrow(edges) > 0L) {
     for (i in seq_len(nrow(edges))) {
       x0 <- edges$x_from[[i]] + box_hw
       y0 <- edges$y_from[[i]]
-      x1 <- edges$x_to[[i]] - box_hw - 0.02
+      x1 <- edges$x_to[[i]] - box_hw - 0.015
       y1 <- edges$y_to[[i]]
       graphics::arrows(
         x0 = x0, y0 = y0, x1 = x1, y1 = y1,
-        col = edge_col, lwd = 2.0, length = 0.11, angle = 22
+        col = edge_col, lwd = 2.0, length = 0.09, angle = 22
       )
       mx <- (x0 + x1) / 2
-      my <- (y0 + y1) / 2 + 0.10
-      graphics::text(mx, my, labels = edges$type[[i]], cex = 0.72, col = sub_col, font = 3)
+      my <- (y0 + y1) / 2 + 0.12
+      graphics::text(mx, my, labels = edges$type[[i]], cex = 0.68, col = sub_col, font = 3)
     }
   }
 
@@ -935,7 +934,7 @@ plot.slurmpilot_pipeline <- function(
     graphics::text(
       x = cx, y = cy,
       labels = nodes$label[[i]],
-      col = "#ffffff", cex = 0.86, font = 2
+      col = "#ffffff", cex = 0.72, font = 2
     )
   }
 

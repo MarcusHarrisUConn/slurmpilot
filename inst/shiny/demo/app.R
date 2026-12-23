@@ -138,7 +138,9 @@ app_theme <- bs_theme(
     "  --sp-sidebar-bg: rgba(16, 25, 42, 0.92);",
     "}",
     ".navbar { background: linear-gradient(120deg, #164e63 0%, #0d9488 55%, #f59e0b 100%) !important; box-shadow: 0 4px 18px rgba(13, 148, 136, 0.24); border-bottom: none !important; max-width: 100%; overflow-x: hidden; }",
-    ".navbar .navbar-brand { flex-shrink: 1; white-space: nowrap; }",
+    ".navbar .navbar-brand { flex-shrink: 1; white-space: nowrap; font-size: 1.0rem; }",
+    ".navbar .navbar-nav { flex-wrap: nowrap; align-items: center; }",
+    ".navbar .nav-link { padding-left: 0.55rem; padding-right: 0.55rem; font-size: 0.88rem; white-space: nowrap; }",
     ".navbar .navbar-brand, .navbar .nav-link { color: rgba(255, 255, 255, 0.92) !important; font-weight: 600; }",
     ".navbar .nav-link.active { color: #ffffff !important; border-bottom: 3px solid #fef08a !important; }",
     ".bslib-sidebar-layout > .sidebar { background: var(--sp-sidebar-bg); border-right: 1px solid var(--sp-card-border); }",
@@ -174,7 +176,7 @@ ui <- page_navbar(
       style = "background: rgba(255,255,255,0.22); color: #ffffff; font-size: 0.72rem; letter-spacing: 0.04em;",
       "HPC"
     ),
-    "slurmpilot | Async Cluster Studio"
+    "slurmpilot Studio"
   ),
   window_title = "slurmpilot | Async Cluster Offload Demo",
   theme = app_theme,
@@ -617,10 +619,30 @@ server <- function(input, output, session) {
       layout_column_wrap(
         width = 1 / 2,
         fill = FALSE,
-        value_box("Memory Util.", mem_util_str, theme = "primary", fill = FALSE),
-        value_box("Walltime Slack", slack_str, theme = "warning", fill = FALSE),
-        value_box("Est. Cost (USD)", sprintf("$%.2f", cost$estimated_usd), theme = "secondary", fill = FALSE),
-        value_box("Est. Carbon", sprintf("%.1f g CO2e", cost$co2e_grams), theme = "success", fill = FALSE)
+        value_box(
+          title = span(style = "white-space: nowrap;", "Memory Util."),
+          value = span(style = "font-size: 1.35rem; white-space: nowrap;", mem_util_str),
+          theme = "primary",
+          fill = FALSE
+        ),
+        value_box(
+          title = span(style = "white-space: nowrap;", "Time Slack"),
+          value = span(style = "font-size: 1.35rem; white-space: nowrap;", slack_str),
+          theme = "warning",
+          fill = FALSE
+        ),
+        value_box(
+          title = span(style = "white-space: nowrap;", "Est. Cost"),
+          value = span(style = "font-size: 1.35rem; white-space: nowrap;", sprintf("$%.2f", cost$estimated_usd)),
+          theme = "secondary",
+          fill = FALSE
+        ),
+        value_box(
+          title = span(style = "white-space: nowrap;", "Est. Carbon"),
+          value = span(style = "font-size: 1.35rem; white-space: nowrap;", sprintf("%.1f g CO2e", cost$co2e_grams)),
+          theme = "success",
+          fill = FALSE
+        )
       ),
       div(
         class = "small mt-2",
