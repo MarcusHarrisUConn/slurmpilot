@@ -174,7 +174,7 @@ print(eff_over)
 #> ── slurmpilot Post-Mortem Efficiency Audit: mc_diamond_simulate [over_provisioned]
 #> • Memory: 73.9 MB max / 512 MB req (14.4% util, 85.6% waste)
 #> • Walltime: 0.0s max / 300s req (0.0% util, 100.0% slack)
-#> • Load balance: straggler ratio 1.05x across 2 chunks
+#> • Load balance: straggler ratio 1.18x across 2 chunks
 #> • Recommended next flags: --array=1-2 --cpus-per-task=1 --mem=256M
 #>   --time=00:05:00
 #> ℹ Memory waste is 85.6% (peak 73.9 MB vs 512M requested); tighten --mem to
