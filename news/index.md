@@ -1,5 +1,66 @@
 # Changelog
 
+## slurmpilot 0.7.0
+
+### Cluster Profiles, GPU Scheduling & Cost/Carbon Estimation
+
+- **Built-In Cluster Profiles
+  ([`cluster_profile()`](https://marcusharrisphd.com/slurmpilot/reference/cluster_profile.md),
+  [`list_cluster_profiles()`](https://marcusharrisphd.com/slurmpilot/reference/list_cluster_profiles.md)):**
+  Added five validated hardware presets (`generic_cpu`, `gpu_a100`,
+  `gpu_h100`, `high_mem`, and `short_dev`) encoding partition defaults,
+  memory/walltime/CPU/ GPU/array ceilings, generic resource strings
+  (`gres`), hourly compute rates, and electrical carbon intensity
+  (`co2_grams_per_kwh`).
+- **GPU/GRES Planning & Ceiling Enforcement
+  ([`resource_spec()`](https://marcusharrisphd.com/slurmpilot/reference/resource_spec.md),
+  [`estimate_resources()`](https://marcusharrisphd.com/slurmpilot/reference/estimate_resources.md),
+  [`as_slurm_flags()`](https://marcusharrisphd.com/slurmpilot/reference/as_slurm_flags.md),
+  [`render_sbatch_script()`](https://marcusharrisphd.com/slurmpilot/reference/render_sbatch_script.md)):**
+  Added optional `profile`, `gpus_per_task`, and `gres` parameters with
+  strict SLURM GRES injection validation
+  (`sp_assert_safe_slurm_gres()`), automatic `#SBATCH --gres=...`
+  emission, and actionable ceiling diagnostics.
+- **Cost & Carbon Footprint Estimator
+  ([`slurm_cost_estimate()`](https://marcusharrisphd.com/slurmpilot/reference/slurm_cost_estimate.md)):**
+  Computes expected and ceiling CPU-hours, GPU-hours, wallclock queue
+  waves, estimated USD cost, kWh energy draw, and grams of CO2e for any
+  resource plan.
+
+### DAG Visualization, Cluster Orchestrator & `targets` Handoff
+
+- **Topological Pipeline Visualizer
+  ([`plot.slurmpilot_pipeline()`](https://marcusharrisphd.com/slurmpilot/reference/plot.slurmpilot_pipeline.md)):**
+  Renders layered stage-dependency DAGs in base R graphics (default) or
+  optional `ggplot2`, with adaptive Light/Dark palettes and optional
+  live per-stage execution state highlighting.
+- **Shell DAG Orchestrator
+  ([`emit_pipeline_submit_script()`](https://marcusharrisphd.com/slurmpilot/reference/emit_pipeline_submit_script.md)):**
+  Emits executable, POSIX-quoted `submit_pipeline.sh` scripts
+  (`set -euo pipefail`, `sbatch --parsable`,
+  `--dependency=afterok:${STAGE_ID}`, `0700` permissions) for university
+  SLURM clusters.
+- **`targets` / `crew.cluster` Handoff
+  ([`as_targets_resources()`](https://marcusharrisphd.com/slurmpilot/reference/as_targets_resources.md)):**
+  Translates validated `slurmpilot_resources` plans and profiles into
+  ready-to-pass `crew.cluster::crew_controller_slurm()` arguments and
+  `targets::tar_option_set()` snippets with zero hard dependencies.
+
+### Example Telemetry Dataset & Interactive Shiny Studio Upgrade
+
+- **Bundled Telemetry Dataset (`data("hpc_pilot_example")`):** Added a
+  compact (\< 2 KB) realistic 8-trial micro-pilot and 20-chunk `sacct`
+  telemetry dataset for immediate exploration of
+  [`estimate_resources()`](https://marcusharrisphd.com/slurmpilot/reference/estimate_resources.md),
+  [`slurm_efficiency_report()`](https://marcusharrisphd.com/slurmpilot/reference/slurm_efficiency_report.md),
+  and
+  [`slurm_cost_estimate()`](https://marcusharrisphd.com/slurmpilot/reference/slurm_cost_estimate.md).
+- **Fourth Interactive Demo Tab (`"DAG Pipeline & Efficiency"`):**
+  Expanded `inst/shiny/demo/app.R` with an asynchronous 3-stage demo DAG
+  runner (`Simulate -> Summarize -> Meta-Aggregate`), live adaptive
+  Light/Dark DAG graph, efficiency/cost/carbon dashboard,
+  `submit_pipeline.sh` preview, and `targets` handoff preview.
+
 ## slurmpilot 0.6.0
 
 ### Ecosystem Polish, Non-Blocking Demo Construction & Live PDF CI

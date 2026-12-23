@@ -11,9 +11,12 @@ bootstraps).
 
 ## Four Core Pillars
 
-1.  **Empirical Micro-Pilot Auto-Profiler & Load Balancer
+1.  **Empirical Micro-Pilot Auto-Profiler, Cluster Profiles & Load
+    Balancer
     ([`pilot_run()`](https://marcusharrisphd.com/slurmpilot/reference/pilot_run.md),
     [`estimate_resources()`](https://marcusharrisphd.com/slurmpilot/reference/estimate_resources.md),
+    [`cluster_profile()`](https://marcusharrisphd.com/slurmpilot/reference/cluster_profile.md),
+    [`slurm_cost_estimate()`](https://marcusharrisphd.com/slurmpilot/reference/slurm_cost_estimate.md),
     [`plan_chunks()`](https://marcusharrisphd.com/slurmpilot/reference/plan_chunks.md),
     [`inspect_job_globals()`](https://marcusharrisphd.com/slurmpilot/reference/inspect_job_globals.md)):**
     Runs a controlled sample slice in isolated child R processes
@@ -21,19 +24,25 @@ bootstraps).
     Set Size (RSS) via `ps`. Separates cold startup overhead from
     marginal per-task runtime, fits a heavy-tail-safe walltime envelope
     (normal CLT + Fenton-Wilkinson log-normal sum + nonparametric tail
-    guard), supports Longest Processing Time (`"lpt"`) load balancing
-    for heterogeneous workloads, and audits closures/globals for \>50 MB
-    bloat before staging.
-2.  **HPC Environment & Apptainer Packager
+    guard), enforces CPU/GPU hardware profile ceilings (`generic_cpu`,
+    `gpu_a100`, `gpu_h100`, `high_mem`, `short_dev`), projects USD cost
+    and CO2e emissions, supports Longest Processing Time (`"lpt"`) load
+    balancing, and ships with a ready-to-explore `hpc_pilot_example`
+    telemetry dataset.
+2.  **HPC Environment, Apptainer & `targets` Packager
     ([`scan_project_env()`](https://marcusharrisphd.com/slurmpilot/reference/scan_project_env.md),
     [`build_apptainer_def()`](https://marcusharrisphd.com/slurmpilot/reference/build_apptainer_def.md),
     [`render_sbatch_script()`](https://marcusharrisphd.com/slurmpilot/reference/render_sbatch_script.md),
-    [`render_worker_script()`](https://marcusharrisphd.com/slurmpilot/reference/render_worker_script.md)):**
+    [`render_worker_script()`](https://marcusharrisphd.com/slurmpilot/reference/render_worker_script.md),
+    [`emit_pipeline_submit_script()`](https://marcusharrisphd.com/slurmpilot/reference/emit_pipeline_submit_script.md),
+    [`as_targets_resources()`](https://marcusharrisphd.com/slurmpilot/reference/as_targets_resources.md)):**
     Scans `renv.lock`, `DESCRIPTION`, and R/Rmd/Quarto scripts, detects
     compiled toolchains (`Rcpp`, `cmdstanr`, `RTMB`, `TMB`, `rstan`,
     `JAGS`, `sf`, `lme4`, `arrow`), and emits hardened
     Apptainer/Singularity `.def` recipes, self-contained SLURM array
-    `sbatch` scripts, and a zero-dependency base-R `worker.R` runner
+    `sbatch` scripts (with GPU `--gres` support), executable multi-stage
+    `submit_pipeline.sh` DAG orchestrators, `crew.cluster` / `targets`
+    controller specs, and a zero-dependency base-R `worker.R` runner
     with independent `L'Ecuyer-CMRG` parallel RNG streams
     ([`slurmpilot_rng_stream()`](https://marcusharrisphd.com/slurmpilot/reference/slurmpilot_rng_stream.md)).
 3.  **Pluggable Scheduler Backend + Local Mock SLURM

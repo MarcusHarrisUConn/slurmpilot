@@ -13,7 +13,7 @@ with configurable safety margins and queue-friendly rounding."><meta property="o
 
     <a class="navbar-brand me-2" href="../index.html">slurmpilot</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -79,6 +79,9 @@ with configurable safety margins and queue-friendly rounding.</p>
 <span>  account <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  qos <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  max_concurrent <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  gpus_per_task <span class="op">=</span> <span class="fl">0L</span>,</span>
+<span>  gres <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  profile <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  strategy <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"contiguous"</span>, <span class="st">"round_robin"</span>, <span class="st">"lpt"</span><span class="op">)</span>,</span>
 <span>  task_weights <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -171,6 +174,24 @@ Default <code>0.85</code>.</p></dd>
 (<code>--array=1-M%max_concurrent</code>).</p></dd>
 
 
+<dt id="arg-gpus-per-task">gpus_per_task<a class="anchor" aria-label="anchor" href="#arg-gpus-per-task"></a></dt>
+<dd><p>Non-negative integer GPUs requested per array task.
+Default <code>0L</code> (or inherited from <code>profile</code> when <code>profile</code> specifies GPU
+<code>gres</code>).</p></dd>
+
+
+<dt id="arg-gres">gres<a class="anchor" aria-label="anchor" href="#arg-gres"></a></dt>
+<dd><p>Optional explicit SLURM <code>--gres</code> resource request (e.g.
+<code>"gpu:a100:1"</code>). Validated against shell/option injection.</p></dd>
+
+
+<dt id="arg-profile">profile<a class="anchor" aria-label="anchor" href="#arg-profile"></a></dt>
+<dd><p>Optional <code><a href="cluster_profile.html">cluster_profile()</a></code> object or built-in profile name
+(e.g. <code>"generic_cpu"</code>, <code>"gpu_a100"</code>, <code>"gpu_h100"</code>, <code>"high_mem"</code>,
+<code>"short_dev"</code>). Supplies default <code>partition</code>, <code>max_array_size</code>, and <code>gres</code>,
+and enforces cluster resource ceilings.</p></dd>
+
+
 <dt id="arg-strategy">strategy<a class="anchor" aria-label="anchor" href="#arg-strategy"></a></dt>
 <dd><p>Chunk assignment strategy: <code>"contiguous"</code> (default),
 <code>"round_robin"</code>, or <code>"lpt"</code> (Longest Processing Time first load balancing
@@ -208,7 +229,8 @@ logarithmic heap fragmentation across sequential replications
 </ul></div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="pilot_run.html">pilot_run()</a></code>, <code><a href="resource_spec.html">resource_spec()</a></code>, <code><a href="plan_chunks.html">plan_chunks()</a></code>, <code><a href="as_slurm_flags.html">as_slurm_flags()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="pilot_run.html">pilot_run()</a></code>, <code><a href="resource_spec.html">resource_spec()</a></code>, <code><a href="plan_chunks.html">plan_chunks()</a></code>, <code><a href="as_slurm_flags.html">as_slurm_flags()</a></code>,
+<code><a href="cluster_profile.html">cluster_profile()</a></code>, <code><a href="slurm_cost_estimate.html">slurm_cost_estimate()</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -226,8 +248,8 @@ logarithmic heap fragmentation across sequential replications
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── slurmpilot SLURM Resource Plan </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Workload: 500 tasks -&gt; 1 array chunks (500 tasks/chunk)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> SLURM flags: --array=1 --cpus-per-task=1 --mem=512M --time=00:05:00</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Predicted chunk walltime: 0.5s (expected 0.5s, startup overhead 99.1%)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Predicted peak RSS: 139.3 MB -&gt; requested 512M</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Predicted chunk walltime: 0.7s (expected 0.7s, startup overhead 99.2%)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Predicted peak RSS: 146.9 MB -&gt; requested 512M</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Estimated total compute: 0.00 CPU-hours</span>
 </code></pre></div>
     </div>

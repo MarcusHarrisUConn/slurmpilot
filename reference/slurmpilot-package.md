@@ -16,9 +16,10 @@ directed acyclic job graphs over remote Secure Shell connections to
 cryptographic checksum checkpoints, independent parallel random-number
 streams following L'Ecuyer, Simard, Chen, and Kelton (2002)
 [doi:10.1287/opre.50.6.1073.358](https://doi.org/10.1287/opre.50.6.1073.358)
-, adaptive surgical retries, and post-mortem efficiency auditing.
-Provides non-blocking 'bslib' and 'shiny' telemetry modules for
-interactive dashboards.
+, adaptive surgical retries, cluster hardware profiles with cost and
+carbon estimation, and post-mortem efficiency auditing. Provides
+non-blocking 'bslib' and 'shiny' telemetry modules for interactive
+dashboards.
 
 ## See also
 

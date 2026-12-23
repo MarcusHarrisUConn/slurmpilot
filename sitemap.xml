@@ -18,16 +18,21 @@
 <url><loc>https://marcusharrisphd.com/slurmpilot/reference/SlurmBackend.html</loc></url>
 <url><loc>https://marcusharrisphd.com/slurmpilot/reference/SlurmSshBackend.html</loc></url>
 <url><loc>https://marcusharrisphd.com/slurmpilot/reference/as_slurm_flags.html</loc></url>
+<url><loc>https://marcusharrisphd.com/slurmpilot/reference/as_targets_resources.html</loc></url>
 <url><loc>https://marcusharrisphd.com/slurmpilot/reference/build_apptainer_def.html</loc></url>
 <url><loc>https://marcusharrisphd.com/slurmpilot/reference/build_scancel_command.html</loc></url>
 <url><loc>https://marcusharrisphd.com/slurmpilot/reference/build_scp_args.html</loc></url>
 <url><loc>https://marcusharrisphd.com/slurmpilot/reference/build_ssh_args.html</loc></url>
+<url><loc>https://marcusharrisphd.com/slurmpilot/reference/cluster_profile.html</loc></url>
+<url><loc>https://marcusharrisphd.com/slurmpilot/reference/emit_pipeline_submit_script.html</loc></url>
 <url><loc>https://marcusharrisphd.com/slurmpilot/reference/estimate_resources.html</loc></url>
 <url><loc>https://marcusharrisphd.com/slurmpilot/reference/format_slurm_array_indices.html</loc></url>
 <url><loc>https://marcusharrisphd.com/slurmpilot/reference/format_slurm_mem.html</loc></url>
 <url><loc>https://marcusharrisphd.com/slurmpilot/reference/format_slurm_time.html</loc></url>
+<url><loc>https://marcusharrisphd.com/slurmpilot/reference/hpc_pilot_example.html</loc></url>
 <url><loc>https://marcusharrisphd.com/slurmpilot/reference/index.html</loc></url>
 <url><loc>https://marcusharrisphd.com/slurmpilot/reference/inspect_job_globals.html</loc></url>
+<url><loc>https://marcusharrisphd.com/slurmpilot/reference/list_cluster_profiles.html</loc></url>
 <url><loc>https://marcusharrisphd.com/slurmpilot/reference/mock_slurm_backend.html</loc></url>
 <url><loc>https://marcusharrisphd.com/slurmpilot/reference/mod_hpc_monitor_server.html</loc></url>
 <url><loc>https://marcusharrisphd.com/slurmpilot/reference/mod_hpc_monitor_ui.html</loc></url>
@@ -43,6 +48,7 @@
 <url><loc>https://marcusharrisphd.com/slurmpilot/reference/plan_chunks.html</loc></url>
 <url><loc>https://marcusharrisphd.com/slurmpilot/reference/plot.slurmpilot_efficiency.html</loc></url>
 <url><loc>https://marcusharrisphd.com/slurmpilot/reference/plot.slurmpilot_pilot.html</loc></url>
+<url><loc>https://marcusharrisphd.com/slurmpilot/reference/plot.slurmpilot_pipeline.html</loc></url>
 <url><loc>https://marcusharrisphd.com/slurmpilot/reference/render_sbatch_script.html</loc></url>
 <url><loc>https://marcusharrisphd.com/slurmpilot/reference/render_worker_script.html</loc></url>
 <url><loc>https://marcusharrisphd.com/slurmpilot/reference/resource_spec.html</loc></url>
@@ -52,6 +58,7 @@
 <url><loc>https://marcusharrisphd.com/slurmpilot/reference/slurm_autopilot.html</loc></url>
 <url><loc>https://marcusharrisphd.com/slurmpilot/reference/slurm_cancel.html</loc></url>
 <url><loc>https://marcusharrisphd.com/slurmpilot/reference/slurm_collect.html</loc></url>
+<url><loc>https://marcusharrisphd.com/slurmpilot/reference/slurm_cost_estimate.html</loc></url>
 <url><loc>https://marcusharrisphd.com/slurmpilot/reference/slurm_efficiency_report.html</loc></url>
 <url><loc>https://marcusharrisphd.com/slurmpilot/reference/slurm_job_spec.html</loc></url>
 <url><loc>https://marcusharrisphd.com/slurmpilot/reference/slurm_logs.html</loc></url>

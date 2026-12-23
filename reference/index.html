@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">slurmpilot</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,7 +46,7 @@
     <div class="section level2">
       <h2 id="micro-pilot-profiling-resource-sizing">Micro-Pilot Profiling &amp; Resource Sizing<a class="anchor" aria-label="anchor" href="#micro-pilot-profiling-resource-sizing"></a></h2>
 
-      <div class="section-desc"><p>Empirically profile OS RSS &amp; runtime, size SLURM arrays, load-balance heterogeneous workloads, audit closures, and inspect post-mortem efficiency.</p></div>
+      <div class="section-desc"><p>Empirically profile OS RSS &amp; runtime, size SLURM arrays, load-balance heterogeneous workloads, enforce cluster profiles, estimate cost/carbon, audit closures, and inspect post-mortem efficiency.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -97,6 +97,27 @@
 
         <dt>
 
+          <code><a href="cluster_profile.html">cluster_profile()</a></code>
+
+        </dt>
+        <dd>Construct a Validated SLURM Cluster Hardware Profile</dd>
+
+        <dt>
+
+          <code><a href="list_cluster_profiles.html">list_cluster_profiles()</a></code>
+
+        </dt>
+        <dd>List Built-In SLURM Cluster Profiles</dd>
+
+        <dt>
+
+          <code><a href="slurm_cost_estimate.html">slurm_cost_estimate()</a></code>
+
+        </dt>
+        <dd>Estimate Compute Footprint, USD Cost, and Carbon Emissions for a SLURM Plan</dd>
+
+        <dt>
+
           <code><a href="plan_chunks.html">plan_chunks()</a></code>
 
         </dt>
@@ -122,10 +143,17 @@
 
         </dt>
         <dd>Plot a Post-Mortem SLURM Resource Efficiency Report</dd>
+
+        <dt>
+
+          <code><a href="hpc_pilot_example.html">hpc_pilot_example</a></code>
+
+        </dt>
+        <dd>Example Micro-Pilot and SLURM <code>sacct</code> Telemetry Dataset</dd>
       </dl></div><div class="section level2">
       <h2 id="multi-stage-pipelines-job-lifecycle">Multi-Stage Pipelines &amp; Job Lifecycle<a class="anchor" aria-label="anchor" href="#multi-stage-pipelines-job-lifecycle"></a></h2>
 
-      <div class="section-desc"><p>User-facing S3 workflow API for single-stage jobs, autopilot runs, and multi-stage dependent HPC DAGs.</p></div>
+      <div class="section-desc"><p>User-facing S3 workflow API for single-stage jobs, autopilot runs, multi-stage dependent HPC DAGs, shell orchestrators, and targets/crew handoff.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -236,6 +264,27 @@
 
         </dt>
         <dd>Collect Results from a Completed SLURM Pipeline Run</dd>
+
+        <dt>
+
+          <code><a href="plot.slurmpilot_pipeline.html">plot(<i>&lt;slurmpilot_pipeline&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Plot a Topological Stage-Dependency DAG for a <code>slurmpilot</code> Pipeline</dd>
+
+        <dt>
+
+          <code><a href="emit_pipeline_submit_script.html">emit_pipeline_submit_script()</a></code>
+
+        </dt>
+        <dd>Emit an Executable Shell Orchestrator (<code>submit_pipeline.sh</code>) for a SLURM DAG</dd>
+
+        <dt>
+
+          <code><a href="as_targets_resources.html">as_targets_resources()</a></code>
+
+        </dt>
+        <dd>Export a <code>slurmpilot</code> Resource Plan for <code>targets</code> and <code>crew.cluster</code></dd>
       </dl></div><div class="section level2">
       <h2 id="scheduler-backends">Scheduler Backends<a class="anchor" aria-label="anchor" href="#scheduler-backends"></a></h2>
 
