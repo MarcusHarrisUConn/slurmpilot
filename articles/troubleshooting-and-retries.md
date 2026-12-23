@@ -68,15 +68,15 @@ print(st2)
 #> ── slurmpilot Job Status: adaptive_demo [COMPLETED]
 #> • Progress: 4/4 chunks (100%) | running=0, pending=0, failed=0, oom=0,
 #>   timeout=0, cancelled=0
-#> • Peak RSS max: 73.5 MB | Cumulative walltime: 0.06s
+#> • Peak RSS max: 73.2 MB | Cumulative walltime: 0.06s
 
 # Inspect recorded retry provenance
 slurm_retry_history(job)
 #> # A tibble: 2 × 9
 #>   retry_round timestamp             chunk_id trigger_state old_mem_mb new_mem_mb
 #>         <int> <chr>                    <int> <chr>              <int>      <int>
-#> 1           1 2026-12-23T03:14:26.…        2 OUT_OF_MEMORY        512        768
-#> 2           1 2026-12-23T03:14:26.…        4 TIMEOUT              512        768
+#> 1           1 2026-12-23T03:19:49.…        2 OUT_OF_MEMORY        512        768
+#> 2           1 2026-12-23T03:19:49.…        4 TIMEOUT              512        768
 #> # ℹ 3 more variables: old_time_sec <int>, new_time_sec <int>, adaptive <lgl>
 
 # Verify completed results in exact 1..8 order
@@ -111,7 +111,7 @@ chk <- verify_checkpoint(cp2)
 chk$ok
 #> [1] FALSE
 chk$reason
-#> [1] "SHA-256 sidecar mismatch (expected 1ec07e613200aa08e496e67fbb6d254b8d2eb25a874acda405b90b479d5f7e28, got 82f81f13aac1ff53f37cd800aa823d5cc65b41ae8a8692c116b3d78eb85a9053)."
+#> [1] "SHA-256 sidecar mismatch (expected fd358d1d4138fc5f61945396c9bedee2ed799bab023540ac4ac52047425bc768, got 72f1af20ca8be3ef80b15574aec6a9ea4e8d752bb15fc70b741a113e9c7fdeb2)."
 
 # Surgical retry of chunk 2 heals the corrupted checkpoint cleanly
 job <- slurm_retry(job, chunks = 2L, adaptive = FALSE)
@@ -158,7 +158,7 @@ slurm_wait(rng_job, timeout = 30, poll_interval = 0.05)
 #> ── slurmpilot Job Status: rng_verify [COMPLETED]
 #> • Progress: 3/3 chunks (100%) | running=0, pending=0, failed=0, oom=0,
 #>   timeout=0, cancelled=0
-#> • Peak RSS max: 74.0 MB | Cumulative walltime: 0.05s
+#> • Peak RSS max: 73.4 MB | Cumulative walltime: 0.05s
 rng_out <- slurm_collect(rng_job)
 
 # All workers used L'Ecuyer-CMRG and produced empirically uncorrelated streams

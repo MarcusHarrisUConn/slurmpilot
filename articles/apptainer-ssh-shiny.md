@@ -209,10 +209,10 @@ dry_job <- slurm_submit(
 print(dry_job)
 #> 
 #> ── slurmpilot Job Handle
-#> • Job: dry_run_demo (id=slurm_20261223_031413_8e15f766, backend=slurm_ssh)
+#> • Job: dry_run_demo (id=slurm_20261223_031937_346f0055, backend=slurm_ssh)
 #> • Chunks: 2 (10 tasks, 2G, 00:15:00)
 #> • Workspace:
-#>   /tmp/Rtmpx5L8DX/sp_ssh_stage_1f852e965db8/slurm_20261223_031413_8e15f766
+#>   /tmp/RtmpDvtA1D/sp_ssh_stage_1f8a2ed89a12/slurm_20261223_031937_346f0055
 names(dry_job$meta$dry_run_commands)
 #> [1] "mkdir"  "scp"    "sbatch"
 ```

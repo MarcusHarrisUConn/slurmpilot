@@ -205,7 +205,7 @@ print(res)
 #> ── slurmpilot SLURM Resource Plan 
 #> • Workload: 500 tasks -> 1 array chunks (500 tasks/chunk)
 #> • SLURM flags: --array=1 --cpus-per-task=1 --mem=512M --time=00:05:00
-#> ℹ Predicted chunk walltime: 0.5s (expected 0.5s, startup overhead 99.0%)
-#> ℹ Predicted peak RSS: 146.9 MB -> requested 512M
+#> ℹ Predicted chunk walltime: 0.4s (expected 0.4s, startup overhead 98.8%)
+#> ℹ Predicted peak RSS: 146.7 MB -> requested 512M
 #> ℹ Estimated total compute: 0.00 CPU-hours
 ```

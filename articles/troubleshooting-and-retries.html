@@ -151,15 +151,15 @@ and <code>--time</code> (10 min -&gt; 15 min), and resubmits only chunks
 <span><span class="co">#&gt; ── slurmpilot Job Status: adaptive_demo [COMPLETED]</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Progress: 4/4 chunks (100%) | running=0, pending=0, failed=0, oom=0,</span></span>
 <span><span class="co">#&gt;   timeout=0, cancelled=0</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Peak RSS max: 73.5 MB | Cumulative walltime: 0.06s</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Peak RSS max: 73.2 MB | Cumulative walltime: 0.06s</span></span>
 <span></span>
 <span><span class="co"># Inspect recorded retry provenance</span></span>
 <span><span class="fu"><a href="../reference/slurm_retry_history.html">slurm_retry_history</a></span><span class="op">(</span><span class="va">job</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 9</span></span></span>
 <span><span class="co">#&gt;   retry_round timestamp             chunk_id trigger_state old_mem_mb new_mem_mb</span></span>
 <span><span class="co">#&gt;         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>           1 2026-12-23T03:14:26.…        2 OUT_OF_MEMORY        512        768</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>           1 2026-12-23T03:14:26.…        4 TIMEOUT              512        768</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>           1 2026-12-23T03:19:49.…        2 OUT_OF_MEMORY        512        768</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>           1 2026-12-23T03:19:49.…        4 TIMEOUT              512        768</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 3 more variables: old_time_sec &lt;int&gt;, new_time_sec &lt;int&gt;, adaptive &lt;lgl&gt;</span></span></span>
 <span></span>
 <span><span class="co"># Verify completed results in exact 1..8 order</span></span>
@@ -191,7 +191,7 @@ truncation or bit rot can never poison downstream inference:</p>
 <span><span class="va">chk</span><span class="op">$</span><span class="va">ok</span></span>
 <span><span class="co">#&gt; [1] FALSE</span></span>
 <span><span class="va">chk</span><span class="op">$</span><span class="va">reason</span></span>
-<span><span class="co">#&gt; [1] "SHA-256 sidecar mismatch (expected 1ec07e613200aa08e496e67fbb6d254b8d2eb25a874acda405b90b479d5f7e28, got 82f81f13aac1ff53f37cd800aa823d5cc65b41ae8a8692c116b3d78eb85a9053)."</span></span>
+<span><span class="co">#&gt; [1] "SHA-256 sidecar mismatch (expected fd358d1d4138fc5f61945396c9bedee2ed799bab023540ac4ac52047425bc768, got 72f1af20ca8be3ef80b15574aec6a9ea4e8d752bb15fc70b741a113e9c7fdeb2)."</span></span>
 <span></span>
 <span><span class="co"># Surgical retry of chunk 2 heals the corrupted checkpoint cleanly</span></span>
 <span><span class="va">job</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/slurm_retry.html">slurm_retry</a></span><span class="op">(</span><span class="va">job</span>, chunks <span class="op">=</span> <span class="fl">2L</span>, adaptive <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
@@ -238,7 +238,7 @@ draws between tasks within a chunk).</p>
 <span><span class="co">#&gt; ── slurmpilot Job Status: rng_verify [COMPLETED]</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Progress: 3/3 chunks (100%) | running=0, pending=0, failed=0, oom=0,</span></span>
 <span><span class="co">#&gt;   timeout=0, cancelled=0</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Peak RSS max: 74.0 MB | Cumulative walltime: 0.05s</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Peak RSS max: 73.4 MB | Cumulative walltime: 0.05s</span></span>
 <span><span class="va">rng_out</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/slurm_collect.html">slurm_collect</a></span><span class="op">(</span><span class="va">rng_job</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># All workers used L'Ecuyer-CMRG and produced empirically uncorrelated streams</span></span>
